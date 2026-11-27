@@ -3,20 +3,19 @@
 
 cc_binary {
     name: "android.hardware.lights-service.marie",
+    vendor: true,
     relative_install_path: "hw",
-    srcs: ["Lights.cpp"],
-    init_rc: ["lights-marie.rc"],
-    vintf_fragment_modules: ["lights-marie.xml"],
+    compile_multilib: "64",
+    stl: "libc++_static",
     shared_libs: [
-        "android.hardware.light-V2-ndk",
-        "libbase",
         "libbinder_ndk",
         "liblog",
     ],
+    static_libs: [
+        "android.hardware.light-V2-ndk",
+    ],
+    srcs: ["Lights.cpp"],
+    init_rc: ["lights-marie.rc"],
+    vintf_fragments: ["lights-marie.xml"],
     cflags: ["-Wall", "-Wextra", "-Werror"],
-}
-
-vintf_fragment {
-    name: "lights-marie.xml",
-    src: "lights-marie.xml",
 }

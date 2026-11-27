@@ -1,4 +1,4 @@
-service marie-lights /system/bin/hw/android.hardware.lights-service.marie
+service marie-lights /vendor/bin/hw/android.hardware.lights-service.marie
     class hal
     user system
     group system

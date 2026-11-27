@@ -4,18 +4,18 @@
 #define LOG_TAG "lights.marie"
 
 #include <aidl/android/hardware/light/BnLights.h>
-#include <android-base/file.h>
-#include <android-base/parseint.h>
-#include <android-base/strings.h>
 #include <android/binder_manager.h>
 #include <android/binder_process.h>
 #include <log/log.h>
 
 #include <cerrno>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fcntl.h>
 #include <mutex>
 #include <string>
+#include <unistd.h>
 
 using aidl::android::hardware::light::BnLights;
 using aidl::android::hardware::light::HwLight;
@@ -26,6 +26,33 @@ namespace {
 
 constexpr char kBacklight[] = "/sys/class/leds/lcd_backlight0/brightness";
 constexpr char kMaxBacklight[] = "/sys/class/leds/lcd_backlight0/max_brightness";
+
+bool WriteStringToPath(const std::string& content, const char* path) {
+    const int fd = open(path, O_WRONLY | O_CLOEXEC);
+    if (fd < 0) {
+        return false;
+    }
+    const ssize_t written = TEMP_FAILURE_RETRY(write(fd, content.data(), content.size()));
+    const int saved_errno = errno;
+    close(fd);
+    errno = saved_errno;
+    return written == static_cast<ssize_t>(content.size());
+}
+
+bool ReadMaxBrightness(const char* path, int* out) {
+    FILE* fp = fopen(path, "re");
+    if (!fp) {
+        return false;
+    }
+    int value = 0;
+    const int scanned = fscanf(fp, "%d", &value);
+    fclose(fp);
+    if (scanned != 1 || value < 1 || value > 65535) {
+        return false;
+    }
+    *out = value;
+    return true;
+}
 
 class Lights final : public BnLights {
 public:
@@ -53,7 +80,7 @@ public:
         const uint32_t level = brightness * static_cast<uint32_t>(mMaximum) / 255;
 
         std::lock_guard lock(mMutex);
-        if (!android::base::WriteStringToFile(std::to_string(level) + "\n", kBacklight)) {
+        if (!WriteStringToPath(std::to_string(level) + "\n", kBacklight)) {
             const int error = errno;
             ALOGE("Failed to set backlight: %s", strerror(error));
             return ndk::ScopedAStatus::fromServiceSpecificError(error);
@@ -69,10 +96,8 @@ private:
 }  // namespace
 
 int main() {
-    std::string value;
-    int maximum;
-    if (!android::base::ReadFileToString(kMaxBacklight, &value) ||
-        !android::base::ParseInt(android::base::Trim(value), &maximum, 1, 65535)) {
+    int maximum = 0;
+    if (!ReadMaxBrightness(kMaxBacklight, &maximum)) {
         ALOGE("Failed to read the backlight range");
         return EXIT_FAILURE;
     }
