@@ -27,8 +27,11 @@ Working on Linux 6.12 (cold-boot SELinux Enforcing):
   keys, PMIC `reboot-mode`
 - **Input / Backlight**: Synaptics TD4320 ZeroFlash SPI touchscreen, TI LM36274
   backlight via `android.hardware.lights-service.marie`
-- **Audio**: Speaker playback and microphone recording work. Headphones and
-  calls still need testing.
+- **Audio**: Native 64-bit HIDL 7.1 primary audio HAL (`HI6555v2` + `TFA9874`),
+  AOSP Effects 7.0, and AIDL V6 Bluetooth Audio HAL (speaker, microphone, and
+  Bluetooth A2DP + AVRCP absolute volume)
+- **Bluetooth**: Hi1102 BFGX Bluetooth over `uart4` (`5 Mbps` @ `108.13 MHz`)
+  with pairing, A2DP audio (SBC/AAC), and AVRCP volume/media controls
 - **Flashlight**: Quick Settings torch with 4-level brightness via
   `leds-marie-flash` and Android 17 AIDL V4 `ICameraProvider` HAL
 - **Security**: Hardware File-Based Encryption (FBE), TrustCore TEE with UFS
@@ -37,17 +40,17 @@ Working on Linux 6.12 (cold-boot SELinux Enforcing):
 - **System / Storage**: Native BPF & FUSE-BPF, `/storage/emulated/0`,
   screenshots, OMX/Configstore, live USB ADB, 2 GB ZRAM swap
 - **Recovery**: LineageOS Recovery works on both stock 4.9 and Linux 6.12
-  kernels (UI + touch + ADB). LineageOS itself targets Linux 6.12 exclusively.
+  kernels (UI + touch + ADB + `adb sideload`). LineageOS itself targets Linux
+  6.12 exclusively.
 
 Still work in progress on Linux 6.12:
 
-- **Bluetooth**: Hi1102 BFGX Bluetooth bring-up
 - **Baseband / RIL**: Balong modem driver port
 - **Vibration, Camera, Sensors, microSD**
 
 The hardware base is MAR-L21B 9.1.0.399 (C431). The boot image uses header
 version 1 and belongs on the 24 MiB `kernel` partition. The 32 MiB
-`recovery_ramdisk` partition uses a separate image.
+`recovery_ramdisk` partition uses `recovery.img`.
 
 ## Building
 
@@ -55,11 +58,11 @@ version 1 and belongs on the 24 MiB `kernel` partition. The 32 MiB
 2. Apply the tree patches: `python3 device/huawei/marie/apply-patches.py`
 3. Extract vendor blobs from a stock EMUI 9.1.0.399 vendor dump:
    `cd device/huawei/marie && ./extract-files.py /path/to/vendor_dump`
-4. Build normally:
+4. Build recovery and flashable OTA zip:
    ```sh
    source build/envsetup.sh
    breakfast marie
-   mka bootimage vendorimage systemimage productimage
+   mka recoveryimage bacon
    ```
 
 ## Hardware

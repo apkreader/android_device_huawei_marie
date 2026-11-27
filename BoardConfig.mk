@@ -28,11 +28,12 @@ $(call soong_config_set_bool,libui,legacy_gralloc,true)
 # Kernel (Linux 6.12, Clang/LLVM)
 TARGET_KERNEL_ARCH := arm64
 TARGET_KERNEL_SOURCE := kernel/huawei/kirin710
-TARGET_KERNEL_CONFIG := kirin710_defconfig
+TARGET_KERNEL_CONFIG := kirin710_defconfig kirin710.config
 TARGET_KERNEL_CLANG_COMPILE := true
 BOARD_KERNEL_IMAGE_NAME := Image.gz
 BOARD_KERNEL_BASE := 0x00000000
 BOARD_KERNEL_PAGESIZE := 2048
+BOARD_KERNEL_CMDLINE := loglevel=4 androidboot.selinux=enforcing
 BOARD_MKBOOTIMG_ARGS += \
     --header_version 1 \
     --kernel_offset 0x00080000 \
@@ -77,15 +78,28 @@ TARGET_FS_CONFIG_GEN += $(DEVICE_PATH)/vendor_build/config.fs
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor_build/vendor.prop
 include $(DEVICE_PATH)/vendor_build/vendor-vndk28.mk
 
-# Huawei loads recovery from recovery_ramdisk with a separate kernel.
-ifeq ($(MARIE_BUILD_RECOVERY),true)
+# Huawei loads recovery from recovery_ramdisk with a separate kernel; reuse isolated vendor.img in OTA zips.
+BOARD_CUSTOM_BOOTIMG_MK := $(DEVICE_PATH)/boot/custom_bootimg.mk
 BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE := true
 BOARD_USES_FULL_RECOVERY_IMAGE := true
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/configs/fstab.kirin710
-else
-TARGET_NO_RECOVERY := true
-endif
-TARGET_SKIP_OTA_PACKAGE := true
+BOARD_RECOVERY_IMAGE_PREPARE = python3 -B $(DEVICE_PATH)/boot/prepare-recovery.py $(TARGET_RECOVERY_ROOT_OUT)
+# Note: recovery_ramdisk boots Huawei's factory EMUI 9 4.9 recovery_kernel + recovery_vendor;
+# passing buildvariant=user in its boot header prevents Huawei's vendor init.hisi.usb.rc from
+# overriding AOSP's configfs ADB/sideload gadget while keeping the LineageOS build userdebug.
+BOARD_RECOVERY_MKBOOTIMG_ARGS := \
+    --base 0x10000000 \
+    --kernel_offset 0x00008000 \
+    --ramdisk_offset 0x01000000 \
+    --second_offset 0x00f00000 \
+    --tags_offset 0x00000100 \
+    --pagesize 2048 \
+    --header_version 0 \
+    --os_version 9.0.0 \
+    --os_patch_level 2020-07 \
+    --cmdline "buildvariant=user"
+COPY_IMAGES_FOR_TARGET_FILES_ZIP := true
+BOARD_COPY_BOOT_IMAGE_TO_TARGET_FILES := true
 
 BOARD_ROOT_EXTRA_FOLDERS += sec_storage metadata
 

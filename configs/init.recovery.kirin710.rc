@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 on early-init
+    restorecon /adb_keys
     setprop sys.usb.configfs 1
     setprop sys.usb.controller ff100000.dwc3
 

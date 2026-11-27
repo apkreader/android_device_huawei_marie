@@ -11,17 +11,13 @@ $(call inherit-product, vendor/huawei/marie/marie-vendor.mk)
 $(call inherit-product, vendor/huawei/marie/mesa/mesa.mk)
 $(call inherit-product, $(LOCAL_PATH)/vendor_build/symlinks.mk)
 
-# Normal boot images belong on the Huawei kernel partition.
+# Normal boot images belong on the Huawei kernel partition; recovery belongs on recovery_ramdisk.
 PRODUCT_BUILD_BOOT_IMAGE := true
 PRODUCT_BUILD_RAMDISK_IMAGE := true
-ifeq ($(MARIE_BUILD_RECOVERY),true)
 PRODUCT_BUILD_RECOVERY_IMAGE := true
 PRODUCT_SYSTEM_PROPERTIES += ro.minui.pixel_format=BGRA_8888
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/init.recovery.kirin710.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.kirin710.rc
-else
-PRODUCT_BUILD_RECOVERY_IMAGE := false
-endif
 PRODUCT_BUILD_VENDOR_BOOT_IMAGE := false
 PRODUCT_BUILD_INIT_BOOT_IMAGE := false
 PRODUCT_BUILD_VENDOR_IMAGE := true
@@ -81,6 +77,7 @@ PRODUCT_SYSTEM_PROPERTIES += \
 
 # Init, fstab, cgroups, and SELinux mapping
 PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/cgroups.json:$(TARGET_COPY_OUT_VENDOR)/etc/cgroups.json \
     $(LOCAL_PATH)/configs/fstab.kirin710:$(TARGET_COPY_OUT_RAMDISK)/fstab.kirin710 \
     $(LOCAL_PATH)/configs/init.marie.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/init.marie.rc \
     $(LOCAL_PATH)/configs/init.marie.usb.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/init.marie.usb.rc \

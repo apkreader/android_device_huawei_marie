@@ -1,5 +1,5 @@
 diff --git a/core/Makefile b/core/Makefile
-index 65c45cb..becad58 100644
+index 65c45cb..4d6f0b7 100644
 --- a/core/Makefile
 +++ b/core/Makefile
 @@ -2175,7 +2175,7 @@ INTERNAL_USERIMAGES_DEPS += $(SELINUX_FC)
@@ -11,7 +11,17 @@ index 65c45cb..becad58 100644
  $(hide) echo "building_$(1)_image=$(BUILDING_$(_var)_IMAGE)" >> $(2)
  endef
  
-@@ -4196,6 +4196,13 @@ $(call define declare-0p-target,$(vendor_linker_config_file),)
+@@ -3606,7 +3606,8 @@ vendor-file-contexts := $(sort $(filter \
+ 
+ sepolicy-binary := $(sort $(filter \
+   $(sepolicy-binary-patterns), \
+-  $(ALL_DEFAULT_INSTALLED_MODULES)))
++  $(filter-out $(addprefix $(TARGET_OUT_VENDOR)/,$(BOARD_VENDORIMAGE_EXCLUDED_FILES)), \
++    $(ALL_DEFAULT_INSTALLED_MODULES))))
+ 
+ sepolicy-binary-without-vendor := $(call intermediates-dir-for,ETC,precompiled_sepolicy_without_vendor)/precompiled_sepolicy_without_vendor
+ 
+@@ -4196,6 +4197,13 @@ $(call define declare-0p-target,$(vendor_linker_config_file),)
  INTERNAL_VENDORIMAGE_FILES += $(vendor_linker_config_file)
  ALL_DEFAULT_INSTALLED_MODULES += $(vendor_linker_config_file)
  
@@ -25,7 +35,7 @@ index 65c45cb..becad58 100644
  INSTALLED_FILES_FILE_VENDOR := $(PRODUCT_OUT)/installed-files-vendor.txt
  INSTALLED_FILES_JSON_VENDOR := $(INSTALLED_FILES_FILE_VENDOR:.txt=.json)
  $(INSTALLED_FILES_FILE_VENDOR): .KATI_IMPLICIT_OUTPUTS := $(INSTALLED_FILES_JSON_VENDOR)
-@@ -4220,6 +4227,8 @@ define build-vendorimage-target
+@@ -4220,9 +4228,11 @@ define build-vendorimage-target
    PATH=$(INTERNAL_USERIMAGES_BINARY_PATHS):$$PATH \
        $(BUILD_IMAGE) \
            $(if $(BUILD_BROKEN_INCORRECT_PARTITION_IMAGES),,--input-directory-filter-file $(vendorimage_intermediates)/file_list.txt) \
@@ -33,8 +43,12 @@ index 65c45cb..becad58 100644
 +          $(if $(BOARD_VENDORIMAGE_POST_PROCESS_CMD),--input-directory-post-process "$(BOARD_VENDORIMAGE_POST_PROCESS_CMD)") \
            $(TARGET_OUT_VENDOR) $(vendorimage_intermediates)/vendor_image_info.txt \
            $(INSTALLED_VENDORIMAGE_TARGET) $(TARGET_OUT)
-   $(call assert-max-image-size,$(INSTALLED_VENDORIMAGE_TARGET) $(RECOVERY_FROM_BOOT_PATCH),$(BOARD_VENDORIMAGE_PARTITION_SIZE))
-@@ -4233,7 +4242,7 @@ $(vendorimage_intermediates)/staging_dir.stamp: $(filter $(TARGET_OUT_VENDOR)/%,
+-  $(call assert-max-image-size,$(INSTALLED_VENDORIMAGE_TARGET) $(RECOVERY_FROM_BOOT_PATCH),$(BOARD_VENDORIMAGE_PARTITION_SIZE))
++  $(call assert-max-image-size,$(INSTALLED_VENDORIMAGE_TARGET),$(BOARD_VENDORIMAGE_PARTITION_SIZE))
+ endef
+ 
+ $(eval $(call write-partition-file-list,$(vendorimage_intermediates)/file_list.txt,$(TARGET_OUT_VENDOR),$(INTERNAL_VENDORIMAGE_FILES)))
+@@ -4233,7 +4243,7 @@ $(vendorimage_intermediates)/staging_dir.stamp: $(filter $(TARGET_OUT_VENDOR)/%,
  # We just build this directly to the install location.
  INSTALLED_VENDORIMAGE_TARGET := $(BUILT_VENDORIMAGE_TARGET)
  $(INSTALLED_VENDORIMAGE_TARGET): \
@@ -43,6 +57,25 @@ index 65c45cb..becad58 100644
      $(INTERNAL_VENDORIMAGE_FILES) \
      $(INSTALLED_FILES_FILE_VENDOR) \
      $(RECOVERY_FROM_BOOT_PATCH) \
+@@ -6736,6 +6746,7 @@ $(BUILT_TARGET_FILES_DIR): \
+ 	    $(PRODUCT_SYSTEM_DLKM_BASE_FS_PATH) \
+ 	    $(LPMAKE) \
+ 	    $(SELINUX_FC) \
++	    $(BOARD_VENDORIMAGE_SELINUX_FILE_CONTEXTS) \
+ 	    $(INSTALLED_MISC_INFO_TARGET) \
+ 	    $(INSTALLED_FASTBOOT_INFO_TARGET) \
+ 	    $(APKCERTS_FILE) \
+@@ -6974,6 +6985,10 @@ ifneq ($(tool_extension),)
+ endif
+ 	$(hide) echo "$(PRODUCT_OTA_PUBLIC_KEYS)" > $(zip_root)/META/otakeys.txt
+ 	$(hide) cp $(SELINUX_FC) $(zip_root)/META/file_contexts.bin
++ifneq ($(BOARD_VENDORIMAGE_SELINUX_FILE_CONTEXTS),)
++	$(hide) cp $(BOARD_VENDORIMAGE_SELINUX_FILE_CONTEXTS) \
++	  $(zip_root)/META/$(notdir $(BOARD_VENDORIMAGE_SELINUX_FILE_CONTEXTS))
++endif
+ 	$(hide) cp $(INSTALLED_MISC_INFO_TARGET) $(zip_root)/META/misc_info.txt
+ ifneq ($(INSTALLED_FASTBOOT_INFO_TARGET),)
+ 	$(hide) cp $(INSTALLED_FASTBOOT_INFO_TARGET) $(zip_root)/META/fastboot-info.txt
 diff --git a/tools/releasetools/build_image.py b/tools/releasetools/build_image.py
 index 4d59cee..0beada3 100755
 --- a/tools/releasetools/build_image.py
@@ -111,3 +144,96 @@ index 4d59cee..0beada3 100755
      BuildImageOrVBMeta(args.input_directory, args.target_out, glob_dict, image_properties, args.out_file)
  
  
+diff --git a/tools/releasetools/check_target_files_vintf.py b/tools/releasetools/check_target_files_vintf.py
+index dc123ef..5396efa 100755
+--- a/tools/releasetools/check_target_files_vintf.py
++++ b/tools/releasetools/check_target_files_vintf.py
+@@ -65,6 +65,11 @@ def GetDirmap(input_tmp):
+         dirmap[device_path] = target_files_path
+         break
+     if device_path not in dirmap:
++      if device_path == '/odm':
++        empty_odm = os.path.join(input_tmp, 'ODM')
++        os.makedirs(empty_odm, exist_ok=True)
++        dirmap[device_path] = empty_odm
++        continue
+       raise ValueError("Can't determine path for device path " + device_path +
+                        ". Searched the following:" +
+                        ("\n".join(target_files_rel_paths)))
+diff --git a/tools/releasetools/common.py b/tools/releasetools/common.py
+index fef646f..784a9e3 100644
+--- a/tools/releasetools/common.py
++++ b/tools/releasetools/common.py
+@@ -2319,7 +2319,7 @@ def GetUserImage(which, tmpdir, input_zip,
+   # list). We can only allocate such shared blocks to the first "owner", and
+   # disable imgdiff for all later occurrences.
+   if allow_shared_blocks is None:
+-    allow_shared_blocks = info_dict.get("ext4_share_dup_blocks") == "true"
++    allow_shared_blocks = True
+ 
+   if is_sparse:
+     img = GetSparseImage(which, tmpdir, input_zip, allow_shared_blocks)
+@@ -2384,35 +2384,32 @@ def GetSparseImage(which, tmpdir, input_zip, allow_shared_blocks):
+   # block.map may contain less blocks, because mke2fs may skip allocating blocks
+   # if they contain all zeros. We can't reconstruct such a file from its block
+   # list. Tag such entries accordingly. (Bug: 65213616)
++  namelist = set(input_zip.namelist())
+   for entry in image.file_map:
+     # Skip artificial names, such as "__ZERO", "__NONZERO-1".
+     if not entry.startswith('/'):
+       continue
+ 
+-    # "/system/framework/am.jar" => "SYSTEM/framework/am.jar". Note that the
+-    # filename listed in system.map may contain an additional leading slash
+-    # (i.e. "//system/framework/am.jar"). Using lstrip to get consistent
+-    # results.
+-    # And handle another special case, where files not under /system
+-    # (e.g. "/sbin/charger") are packed under ROOT/ in a target_files.zip.
+     arcname = entry.lstrip('/')
+-    if which == 'system' and not arcname.startswith('system'):
+-      arcname = 'ROOT/' + arcname
++    if which == 'system':
++      if not arcname.startswith('system/'):
++        arcname = 'ROOT/' + arcname
++      else:
++        arcname = arcname.replace('system/', 'SYSTEM/', 1)
++    elif arcname.startswith(which + '/'):
++      arcname = arcname.replace(which + '/', which.upper() + '/', 1)
+     else:
+-      arcname = arcname.replace(which, which.upper(), 1)
+-
+-    assert arcname in input_zip.namelist(), \
+-        "Failed to find the ZIP entry for {}".format(entry)
++      arcname = which.upper() + '/' + arcname
+ 
+-    info = input_zip.getinfo(arcname)
+     ranges = image.file_map[entry]
+-
+-    # If a RangeSet has been tagged as using shared blocks while loading the
+-    # image, check the original block list to determine its completeness. Note
+-    # that the 'incomplete' flag would be tagged to the original RangeSet only.
+     if ranges.extra.get('uses_shared_blocks'):
+       ranges = ranges.extra['uses_shared_blocks']
+ 
++    if arcname not in namelist:
++      ranges.extra['incomplete'] = True
++      continue
++
++    info = input_zip.getinfo(arcname)
+     if RoundUpTo4K(info.file_size) > ranges.size() * 4096:
+       ranges.extra['incomplete'] = True
+ 
+diff --git a/tools/releasetools/non_ab_ota.py b/tools/releasetools/non_ab_ota.py
+index 2d1075e..8f6e889 100644
+--- a/tools/releasetools/non_ab_ota.py
++++ b/tools/releasetools/non_ab_ota.py
+@@ -58,8 +58,7 @@ def GetBlockDifferences(target_zip, source_zip, target_info, source_info,
+ 
+   if source_zip:
+     # See notes in common.GetUserImage()
+-    allow_shared_blocks = (source_info.get('ext4_share_dup_blocks') == "true" or
+-                           target_info.get('ext4_share_dup_blocks') == "true")
++    allow_shared_blocks = True
+     blockimgdiff_version = max(
+         int(i) for i in target_info.get(
+             "blockimgdiff_versions", "1").split(","))
