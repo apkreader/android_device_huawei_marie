@@ -85,12 +85,15 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/graphics/configstore@1.1.policy:$(TARGET_COPY_OUT_VENDOR)/etc/seccomp_policy/configstore@1.1.policy \
     $(LOCAL_PATH)/graphics/vendor_service_contexts:$(TARGET_COPY_OUT_VENDOR)/etc/selinux/vendor_service_contexts
 
-# Audio policy & AOSP volume curves for Kirin 710 primary audio HAL
+# Audio policy, effects & AOSP volume curves for Kirin 710 primary audio HAL (HIDL 7.1 + AIDL BT Audio)
 PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/audio/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects.xml \
+    $(LOCAL_PATH)/audio/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/audio_effects.xml \
     $(LOCAL_PATH)/audio/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_configuration.xml \
     $(LOCAL_PATH)/audio/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/audio_policy_configuration.xml \
     $(LOCAL_PATH)/audio/audio_policy_volumes.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_volumes.xml \
-    $(LOCAL_PATH)/audio/default_volume_tables.xml:$(TARGET_COPY_OUT_VENDOR)/etc/default_volume_tables.xml
+    $(LOCAL_PATH)/audio/default_volume_tables.xml:$(TARGET_COPY_OUT_VENDOR)/etc/default_volume_tables.xml \
+    frameworks/av/services/audiopolicy/config/bluetooth_audio_policy_configuration_7_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/bluetooth_audio_policy_configuration_7_0.xml
 
 # VINTF & linker configuration
 PRODUCT_PACKAGES += framework_compatibility_matrix.3.xml
@@ -108,7 +111,22 @@ PRODUCT_PACKAGES += \
     android.hardware.usb-service.marie \
     android.hardware.health-service.marie \
     android.hardware.camera.provider-service.marie \
+    android.hardware.audio.service.marie \
+    android.hardware.audio@7.1-impl \
+    android.hardware.audio.effect@7.0-impl \
+    android.hardware.bluetooth.audio-impl \
+    audio.bluetooth.default \
     audio.primary.marie \
+    libeffects \
+    libeffectsconfig.vendor \
+    libbundlewrapper \
+    libreverbwrapper \
+    libvisualizer \
+    libdownmix \
+    libldnhncr \
+    libdynproc \
+    libaudiopreprocessing \
+    libeffectproxy \
     android.hardware.wifi-service \
     wpa_supplicant \
     hostapd

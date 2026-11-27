@@ -924,6 +924,22 @@ static int adev_set_audio_port_config(struct audio_hw_device *dev,
     return 0;
 }
 
+static int adev_get_audio_port(struct audio_hw_device *dev,
+                               struct audio_port *port) {
+    if (!dev || !port) {
+        return -EINVAL;
+    }
+    return -ENOSYS;
+}
+
+static int adev_get_audio_port_v7(struct audio_hw_device *dev,
+                                  struct audio_port_v7 *port) {
+    if (!dev || !port) {
+        return -EINVAL;
+    }
+    return -ENOSYS;
+}
+
 static int adev_close(hw_device_t *device) {
     if (!device) return 0;
     struct marie_audio_device *adev = (struct marie_audio_device *)device;
@@ -973,8 +989,9 @@ static int adev_open(const hw_module_t *module, const char *name, hw_device_t **
     adev->device.get_master_mute = NULL;
     adev->device.create_audio_patch = adev_create_audio_patch;
     adev->device.release_audio_patch = adev_release_audio_patch;
-    adev->device.get_audio_port = NULL;
+    adev->device.get_audio_port = adev_get_audio_port;
     adev->device.set_audio_port_config = adev_set_audio_port_config;
+    adev->device.get_audio_port_v7 = adev_get_audio_port_v7;
 
     ctl_set_int("Speaker Volume", 100);
     ctl_set_int("Headphone Volume", 15);

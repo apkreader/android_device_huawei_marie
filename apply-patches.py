@@ -52,6 +52,5 @@ apply_patch("system/core", "init-huawei-bootdevice-links.patch", "init: Huawei b
 apply_patch("system/vold", "vold-optional-metadata.patch", "vold: optional metadata partition")
 apply_patch("system/vold", "vold-legacy-keyring.patch", "vold: fscrypt v1 keyring support")
 apply_patch("frameworks/opt/telephony", "legacy-radio-hal11.patch", "Telephony: Radio HAL 1.1 support")
-apply_patch("", "audio-hal4-client.patch", "Audio HAL 4.0 client support")
 apply_patch("", "input-vsync-sampling.patch", "Sample batched input at vsync")
 apply_patch("", "bluetooth-a2dp-close-policy.patch", "Bluetooth stream close compatibility")

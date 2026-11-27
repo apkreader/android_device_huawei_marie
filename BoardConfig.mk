@@ -98,6 +98,9 @@ BOARD_HOSTAPD_CONFIG_80211W_MFP_OPTIONAL := true
 WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 $(call soong_config_set,wifi,board_wlan_device,emulator)
 
+# Audio (64-bit AOSP HIDL 7.1 audio service + AIDL Bluetooth Audio HAL)
+$(call soong_config_set_bool,android_hardware_audio,run_64bit,true)
+
 # SELinux
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/private
 

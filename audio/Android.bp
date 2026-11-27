@@ -22,3 +22,23 @@ cc_library_shared {
         "-Wno-unused-parameter",
     ],
 }
+
+cc_binary {
+    name: "android.hardware.audio.service.marie",
+    init_rc: ["marie-audio-hal.rc"],
+    relative_install_path: "hw",
+    vendor: true,
+    compile_multilib: "64",
+    srcs: ["service.cpp"],
+    shared_libs: [
+        "libbinder_ndk",
+        "libhidlbase",
+        "liblog",
+        "libutils",
+    ],
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],
+}

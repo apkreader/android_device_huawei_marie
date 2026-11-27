@@ -72,8 +72,36 @@ BOARD_VENDORIMAGE_EXCLUDED_FILES += \
     lib/libcap.so \
     lib64/libcap.so
 
-# Also exclude Android 17 Wi-Fi VNDK28-overlapping libs (isolated via *7.so for AIDL Wi-Fi HAL/supplicant/hostapd)
+# Also exclude Android 17 Wi-Fi/Audio VNDK28-overlapping libs (isolated via *7.so for AIDL Wi-Fi & HIDL 7.1 Audio HALs)
 BOARD_VENDORIMAGE_EXCLUDED_FILES += \
+    lib/libxml2.so \
+    lib/libbinder.so \
+    lib/libz.so \
+    lib/libfmq.so \
+    lib/libhidlmemory.so \
+    lib/libtinyxml2.so \
+    lib/android.hidl.memory.token@1.0.so \
+    lib/android.hidl.safe_union@1.0.so \
+    lib/hw/android.hardware.audio@7.1-impl.so \
+    lib/hw/android.hardware.audio.effect@7.0-impl.so \
+    lib/android.hardware.bluetooth.audio-impl.so \
+    lib/hw/audio.bluetooth.default.so \
+    lib/libeffects.so \
+    lib/libeffectsconfig.so \
+    lib/soundfx/libbundlewrapper.so \
+    lib/soundfx/libreverbwrapper.so \
+    lib/soundfx/libvisualizer.so \
+    lib/soundfx/libdownmix.so \
+    lib/soundfx/libldnhncr.so \
+    lib/soundfx/libdynproc.so \
+    lib/soundfx/libaudiopreprocessing.so \
+    lib/soundfx/libeffectproxy.so \
+    lib64/libfmq.so \
+    lib64/libhidlmemory.so \
+    lib64/libtinyxml2.so \
+    lib64/android.hidl.memory.token@1.0.so \
+    lib64/android.hidl.safe_union@1.0.so \
+    etc/init/vendor.huawei.hardware.audio@4.0-service.rc \
     lib64/libssl.so \
     lib64/libxml2.so \
     lib64/libnl.so

@@ -62,11 +62,6 @@ blob_fixups = {
     .regex_replace(r'^<\?xml version="3\.0"', '<?xml version="1.0"'),
     'vendor/etc/init/android.hardware.bluetooth@1.0-service.rc': blob_fixup()
     .regex_replace(r'(?m)^([ \t]*)//', r'\g<1>#'),
-    'vendor/etc/init/vendor.huawei.hardware.audio@4.0-service.rc': blob_fixup()
-    .regex_replace(
-        r'(?m)^([ \t]*setprop[ \t]+ro\.hardware\.audio\.primary[ \t]+)hisi(?=[ \t]*\r?$)',
-        r'\g<1>marie',
-    ),
     'vendor/etc/init/connectivity/init.connectivity.hi1102.rc': blob_fixup()
     .regex_replace(
         r'(?m)^service (?:wpa_supplicant|hostapd) /[\s\S]*?(?=\n(?:service |on |#|$))',
@@ -83,6 +78,14 @@ blob_fixups = {
         r'|(?:android|vendor\.huawei)\.hardware\.wifi(?:\.hostapd|\.supplicant)?|android\.hardware\.usb)</name>'
         r'[\s\S]*?    </hal>\n',
         '',
+    )
+    .regex_replace(
+        r'(<name>android\.hardware\.audio</name>\s*<transport>hwbinder</transport>\s*<version>)4\.0(</version>[\s\S]*?<fqname>@)4\.0(::IDevicesFactory/default</fqname>)',
+        r'\g<1>7.1\g<2>7.1\g<3>',
+    )
+    .regex_replace(
+        r'(<name>android\.hardware\.audio\.effect</name>\s*<transport>hwbinder</transport>\s*<version>)4\.0(</version>[\s\S]*?<fqname>@)4\.0(::IEffectsFactory/default</fqname>)',
+        r'\g<1>7.0\g<2>7.0\g<3>',
     ),
     'vendor/etc/selinux/vendor_sepolicy.cil': blob_fixup()
     .regex_replace(perf_event_permission, r'\g<1>perfmon')
@@ -103,8 +106,6 @@ vndk_28_libraries = (
 
 # Keep the stock filenames when a platform module uses the same name.
 suffixed_modules = (
-    'android.hardware.audio.effect@4.0-impl',
-    'android.hardware.audio@4.0-impl',
     'android.hardware.bluetooth@1.0-impl',
     'android.hardware.bluetooth@1.0-service',
     'android.hardware.camera.provider@2.4-impl',
@@ -135,23 +136,15 @@ suffixed_modules = (
     'libLLVM_android',
     'libOpenCL',
     'libalsautils',
-    'libaudiopreprocessing',
     'libavservices_minijail_vendor',
     'libbcc',
     'libbt-vendor',
-    'libbundlewrapper',
     'libclearkeycasplugin',
-    'libdownmix',
     'libdrmclearkeyplugin',
-    'libdynproc',
-    'libeffectproxy',
-    'libeffects',
-    'libeffectsconfig',
     'libhwc2on1adapter',
     'libhwc2onfbadapter',
     'libhwminijail',
     'libkeymaster3device',
-    'libldnhncr',
     'libmockcasplugin',
     'libnbaio_mono',
     'libreference-ril',
@@ -160,7 +153,6 @@ suffixed_modules = (
     'libstagefrighthw',
     'libstdc++',
     'libtinycompress',
-    'libvisualizer',
     'libwifi-hal-bcm',
     'libwpa_client',
     'local_time.default',
@@ -191,7 +183,6 @@ LEGACY_VENDOR_FILES = (
     'etc/init/modemchr_service.rc',
     'etc/init/modemlog_service.rc',
     'etc/init/recovery/init.recovery.huawei.rc',
-    'etc/init/vendor.huawei.hardware.audio@4.0-service.rc',
     'etc/init/vendor.huawei.hardware.biometrics.hwfacerecognize@1.1-service.rc',
     'etc/init/vendor.huawei.hardware.dolby.dms@1.0-service.rc',
     'etc/init/vendor.huawei.hardware.fm@1.0-service.rc',
@@ -215,8 +206,6 @@ LEGACY_VENDOR_FILES = (
 
 # Platform vendor modules overridden by the EMUI 9 OEM modules installed below.
 MANIFEST_OVERRIDES = (
-    'android.hardware.audio.effect@4.0-impl',
-    'android.hardware.audio@4.0-impl',
     'android.hardware.bluetooth@1.0-impl',
     'android.hardware.bluetooth@1.0-service',
     'android.hardware.camera.provider@2.4-impl',
@@ -249,22 +238,16 @@ MANIFEST_OVERRIDES = (
     'libbcc.vendor',
     'libclearkeycasplugin',
     'libdrmclearkeyplugin',
-    'libdynproc',
-    'libeffectproxy',
-    'libeffects',
-    'libeffectsconfig.vendor',
     'libhwc2on1adapter',
     'libhwc2onfbadapter',
     'libhwminijail',
     'libkeymaster3device.vendor',
-    'libldnhncr',
     'libmockcasplugin',
     'libnbaio_mono',
     'libreference-ril',
     'libril',
     'librilutils',
     'libtinycompress',
-    'libvisualizer',
     'libwpa_client',
     'local_time.default',
     'power.default',

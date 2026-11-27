@@ -72,7 +72,6 @@ vendor/bin/hw/android.hardware.memtrack@1.0-service;DISABLE_CHECKELF
 vendor/bin/hw/android.hardware.secure_element@1.0-service;MODULE_SUFFIX=_marie
 vendor/bin/hw/android.hardware.thermal@1.0-service;MODULE_SUFFIX=_marie
 vendor/bin/hw/rild;MODULE_SUFFIX=_marie
-vendor/bin/hw/vendor.huawei.hardware.audio@4.0-service;DISABLE_CHECKELF
 vendor/bin/hw/vendor.huawei.hardware.biometrics.fingerprint@2.1-service
 vendor/bin/hw/vendor.huawei.hardware.biometrics.hwfacerecognize@1.1-service
 vendor/bin/hw/vendor.huawei.hardware.dolby.dms@1.0-service
@@ -145,8 +144,6 @@ vendor/etc/HwFrameworkNormalization.xml
 vendor/etc/NOTICE.txt
 vendor/etc/NOTICE.xml.gz
 vendor/etc/a2dp_audio_policy_configuration.xml
-vendor/etc/audio/audio_effects.xml
-vendor/etc/audio_effects.xml
 vendor/etc/audio_policy.conf
 vendor/etc/blkcg_init.sh
 vendor/etc/bluetooth/bt_vendor.conf
@@ -2407,7 +2404,6 @@ vendor/etc/init/modemlog_service.rc
 vendor/etc/init/recovery/init.recovery.huawei.rc
 vendor/etc/init/rild.rc
 vendor/etc/init/vendor.huawei.graphics.displayeffect@1.0-service.rc
-vendor/etc/init/vendor.huawei.hardware.audio@4.0-service.rc
 vendor/etc/init/vendor.huawei.hardware.biometrics.fingerprint@2.1-service.rc
 vendor/etc/init/vendor.huawei.hardware.biometrics.hwfacerecognize@1.1-service.rc
 vendor/etc/init/vendor.huawei.hardware.dolby.dms@1.0-service.rc
@@ -2592,8 +2588,6 @@ vendor/lib/camera.device@3.4-impl.so;MODULE_SUFFIX=_marie
 vendor/lib/displayeffect.kirin710.so
 vendor/lib/ese_hw_hal.so
 vendor/lib/hw/CameraFactoryService.so
-vendor/lib/hw/android.hardware.audio.effect@4.0-impl.so;MODULE_SUFFIX=_marie
-vendor/lib/hw/android.hardware.audio@4.0-impl.so;MODULE_SUFFIX=_marie
 vendor/lib/hw/android.hardware.bluetooth@1.0-impl.so;MODULE_SUFFIX=_marie
 vendor/lib/hw/android.hardware.camera.provider@2.4-impl.so;MODULE_SUFFIX=_marie
 vendor/lib/hw/android.hardware.drm@1.0-impl.so;MODULE_SUFFIX=_marie
@@ -2698,8 +2692,6 @@ vendor/lib/libdapparamstorage.so
 vendor/lib/libdavinci_acore.so;DISABLE_DEPS;DISABLE_CHECKELF
 vendor/lib/libdcamera_effect.so
 vendor/lib/libdlbdsservice.so
-vendor/lib/libeffects.so;MODULE_SUFFIX=_marie
-vendor/lib/libeffectsconfig.so;MODULE_SUFFIX=_marie
 vendor/lib/libemmc_info.so
 vendor/lib/libfaccommon_share.so
 vendor/lib/libfacedetection.so
@@ -2776,16 +2768,8 @@ vendor/lib/mediadrm/libdrmclearkeyplugin.so;MODULE_SUFFIX=_marie
 vendor/lib/modules/hisi_dummy_ko.ko
 vendor/lib/modules/modules.alias
 vendor/lib/modules/modules.dep
-vendor/lib/soundfx/libaudiopreprocessing.so;MODULE_SUFFIX=_marie
-vendor/lib/soundfx/libbundlewrapper.so;MODULE_SUFFIX=_marie
-vendor/lib/soundfx/libdownmix.so;MODULE_SUFFIX=_marie
-vendor/lib/soundfx/libdynproc.so;MODULE_SUFFIX=_marie
-vendor/lib/soundfx/libeffectproxy.so;MODULE_SUFFIX=_marie
 vendor/lib/soundfx/libhuaweiprocessing.so
-vendor/lib/soundfx/libldnhncr.so;MODULE_SUFFIX=_marie
 vendor/lib/soundfx/liboffloadvisualizer.so
-vendor/lib/soundfx/libreverbwrapper.so;MODULE_SUFFIX=_marie
-vendor/lib/soundfx/libvisualizer.so;MODULE_SUFFIX=_marie
 vendor/lib/vendor.huawei.hardware.activity_recognition@1.0.so
 vendor/lib/vendor.huawei.hardware.activity_recognition@1.1.so
 vendor/lib/vendor.huawei.hardware.ai@1.0.so
@@ -2894,8 +2878,6 @@ vendor/lib64/displayeffect.kirin710.so
 vendor/lib64/ese_hw_hal.so
 vendor/lib64/hw/CameraFactoryService.so
 vendor/lib64/hw/activity_recognition.default.so
-vendor/lib64/hw/android.hardware.audio.effect@4.0-impl.so;MODULE_SUFFIX=_marie
-vendor/lib64/hw/android.hardware.audio@4.0-impl.so;MODULE_SUFFIX=_marie
 vendor/lib64/hw/android.hardware.bluetooth@1.0-impl.so;MODULE_SUFFIX=_marie
 vendor/lib64/hw/android.hardware.camera.provider@2.4-impl.so;MODULE_SUFFIX=_marie
 vendor/lib64/hw/android.hardware.gatekeeper@1.0-impl.so;MODULE_SUFFIX=_marie
@@ -3097,8 +3079,6 @@ vendor/lib64/libdhdr_acore.so
 vendor/lib64/libdisplay_hdr_engine.so
 vendor/lib64/libdlbdsservice.so
 vendor/lib64/libdlsr.so
-vendor/lib64/libeffects.so;MODULE_SUFFIX=_marie
-vendor/lib64/libeffectsconfig.so;MODULE_SUFFIX=_marie
 vendor/lib64/libeis.so;DISABLE_DEPS;DISABLE_CHECKELF
 vendor/lib64/libeis_cf.so;DISABLE_DEPS;DISABLE_CHECKELF
 vendor/lib64/libeis_colorfusion_acore.so;DISABLE_DEPS;DISABLE_CHECKELF
@@ -3240,16 +3220,8 @@ vendor/lib64/libxcollie.so
 vendor/lib64/mediacas/libclearkeycasplugin.so;MODULE_SUFFIX=_marie
 vendor/lib64/mediacas/libmockcasplugin.so;MODULE_SUFFIX=_marie
 vendor/lib64/mediadrm/libdrmclearkeyplugin.so;MODULE_SUFFIX=_marie
-vendor/lib64/soundfx/libaudiopreprocessing.so;MODULE_SUFFIX=_marie
-vendor/lib64/soundfx/libbundlewrapper.so;MODULE_SUFFIX=_marie
-vendor/lib64/soundfx/libdownmix.so;MODULE_SUFFIX=_marie
-vendor/lib64/soundfx/libdynproc.so;MODULE_SUFFIX=_marie
-vendor/lib64/soundfx/libeffectproxy.so;MODULE_SUFFIX=_marie
 vendor/lib64/soundfx/libhuaweiprocessing.so
-vendor/lib64/soundfx/libldnhncr.so;MODULE_SUFFIX=_marie
 vendor/lib64/soundfx/liboffloadvisualizer.so
-vendor/lib64/soundfx/libreverbwrapper.so;MODULE_SUFFIX=_marie
-vendor/lib64/soundfx/libvisualizer.so;MODULE_SUFFIX=_marie
 vendor/lib64/vendor.huawei.hardware.activity_recognition@1.0.so
 vendor/lib64/vendor.huawei.hardware.activity_recognition@1.1.so
 vendor/lib64/vendor.huawei.hardware.ai@1.0.so

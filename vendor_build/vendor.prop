@@ -22,6 +22,7 @@ ro.vendor.config.hw_music_lp=true
 ro.vendor.config.music_lp_vol=true
 ro.vendor.tui.service=true
 ro.vndk.version=28
+ro.hardware.audio.primary=marie
 sys.usb.configfs=1
 sys.usb.controller=ff100000.dwc3
 vendor.debug.config.mmu_en=1
