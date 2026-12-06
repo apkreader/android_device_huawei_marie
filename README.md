@@ -4,7 +4,7 @@ Device configuration for LineageOS 24.0 (Android 17) running our Linux 6.12
 kernel port.
 
 Huawei's stock kernel is stuck on Android 9 / Linux 4.9, so this tree replaces
-it with a Linux 6.12 kernel (`lineage24-6.12.y`) and builds the full ROM —
+it with a Linux 6.12 kernel (`lineage-24.0_6.12.x`) and builds the full ROM —
 including `vendor.img`, HWC3/minigbm, AIDL Wi-Fi (`IWifi`, `wpa_supplicant`,
 `hostapd`), `libminijail`, and the kernel — natively through LineageOS
 (`breakfast marie && mka`).
@@ -75,7 +75,7 @@ version 1 and belongs on the 24 MiB `kernel` partition. The 32 MiB
 | GPU | Mali-G51 (Panfrost + Mesa 24.3.4) |
 | RAM | 6 GB on the development device |
 | Display | 1080 x 2312 @ 60 Hz, 480 dpi |
-| Kernel | Linux 6.12 (`lineage24-6.12.y`), 4 KiB pages |
+| Kernel | Linux 6.12 (`lineage-24.0_6.12.x`), 4 KiB pages |
 | Shipping Android version | 9 (API 28) |
 | Partition layout | Physical, non-A/B |
 
@@ -85,4 +85,4 @@ version 1 and belongs on the 24 MiB `kernel` partition. The 32 MiB
 | --- | --- | --- |
 | [Device](https://github.com/apkreader/android_device_huawei_marie) | `device/huawei/marie` | `lineage-24.0` |
 | [Vendor](https://github.com/apkreader/android_vendor_huawei_marie) | `vendor/huawei/marie` | `lineage-24.0` |
-| [Kernel](https://github.com/apkreader/android_kernel_huawei_kirin710) | `kernel/huawei/kirin710` | `lineage24-6.12.y` |
+| [Kernel](https://github.com/apkreader/android_kernel_huawei_kirin710) | `kernel/huawei/kirin710` | `lineage-24.0_6.12.x` |
