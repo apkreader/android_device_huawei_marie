@@ -53,3 +53,4 @@ apply_patch("system/vold", "vold-optional-metadata.patch", "vold: optional metad
 apply_patch("system/vold", "vold-legacy-keyring.patch", "vold: fscrypt v1 keyring support")
 apply_patch("", "input-vsync-sampling.patch", "Sample batched input at vsync")
 apply_patch("", "bluetooth-a2dp-close-policy.patch", "Bluetooth stream close compatibility")
+apply_patch("packages/apps/Updater", "updater-flat-header.patch", "Updater: use a flat release card background")
