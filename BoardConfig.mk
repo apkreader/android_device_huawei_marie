@@ -72,8 +72,8 @@ BOARD_EROFS_USE_LEGACY_COMPRESSION := true
 BOARD_VENDORIMAGE_EROFS_COMPRESSOR := lz4hc,level=12
 BOARD_VENDORIMAGE_SELINUX_FILE_CONTEXTS := $(DEVICE_PATH)/vendor_build/vendor_file_contexts
 BOARD_VENDORIMAGE_HARDLINKS := $(DEVICE_PATH)/vendor_build/vendor-hardlinks.txt
-BOARD_VENDORIMAGE_POST_PROCESS_CMD := python3 $(DEVICE_PATH)/graphics/isolate-vndk28.py
-BOARD_VENDORIMAGE_POST_PROCESS_DEPS := $(DEVICE_PATH)/graphics/isolate-vndk28.py
+BOARD_VENDORIMAGE_POST_PROCESS_CMD := python3 $(DEVICE_PATH)/vendor_build/isolate-vndk28.py
+BOARD_VENDORIMAGE_POST_PROCESS_DEPS := $(DEVICE_PATH)/vendor_build/isolate-vndk28.py $(DEVICE_PATH)/radio/configure_vendor.py
 TARGET_FS_CONFIG_GEN += $(DEVICE_PATH)/vendor_build/config.fs
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor_build/vendor.prop
 include $(DEVICE_PATH)/vendor_build/vendor-vndk28.mk

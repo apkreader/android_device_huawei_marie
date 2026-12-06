@@ -1,19 +1,12 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 apkreader
 # SPDX-License-Identifier: Apache-2.0
-"""Isolate Android 17 graphics HAL libraries from the VNDK 28 APEX namespace.
+"""Isolate Android 17 vendor HAL libraries from Huawei's VNDK 28 runtime.
 
-Huawei EMUI 9 vendor HALs link against /apex/com.android.vndk.v28, whereas the
-open-source Android 17 HWC3 (drm_hwcomposer) and minigbm allocator/mapper HALs
-link against modern Android 17 C++/HIDL/graphics libraries.  Installing both
-under the same SONAME in /vendor/lib{,64} would shadow the VNDK 28 APEX and
-break legacy OEM HALs.
-
-This post-process hook runs on build_image.py's temporary staging directory
-(never mutating out/target/product/marie/vendor).  Every isolated SONAME has
-the exact same byte length as the original, so we patch DT_NEEDED and DT_SONAME
-entries strictly in-place inside the ELF .dynstr string table — keeping LLD's
-original program headers, alignments, and PT_INTERP/PT_GNU_RELRO 100% intact.
+The graphics, Wi-Fi, audio, health and radio HALs use modern libraries that
+share SONAMEs with the VNDK 28 APEX. In build_image.py's vendor staging tree,
+give those dependencies private names and update the HALs that use them.
+Equal-length replacements preserve ELF layout.
 """
 
 from collections import deque
@@ -56,6 +49,11 @@ ISOLATION_MAP = {
     "server_configurable_flags.so": "server_configurable_flag7.so",
 }
 
+# The stock radio daemon loads the 1.0?1.2 interfaces from the VNDK 28 APEX.
+# All seven interfaces in the separate 1.6 service must link to the modern runtime.
+for minor in range(7):
+    ISOLATION_MAP[f"android.hardware.radio@1.{minor}.so"] = f"android.hardware.radi7@1.{minor}.so"
+
 for _k, _v in ISOLATION_MAP.items():
     assert len(_k) == len(_v), f"Length mismatch: {_k} vs {_v}"
 
@@ -68,6 +66,7 @@ ENTRYPOINTS = {
         "bin/hw/wpa_supplicant",
         "bin/hw/hostapd",
         "bin/hw/android.hardware.health-service.marie",
+        "bin/hw/android.hardware.radio@1.6-service.marie",
         "bin/hw/android.hardware.audio.service.marie",
         "lib64/hw/audio.primary.marie.so",
         "lib64/hw/android.hardware.audio@7.1-impl.so",
@@ -249,6 +248,10 @@ def main(argv: list[str]) -> int:
     raw_vendor = Path(argv[1]).resolve()
     staging_vendor = Path(argv[2]).resolve()
 
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "radio"))
+    from configure_vendor import configure_radio
+    configure_radio(staging_vendor)
+
     for libdir in ("lib64", "lib"):
         isolate_arch(raw_vendor, staging_vendor, libdir)
 
@@ -258,7 +261,7 @@ def main(argv: list[str]) -> int:
         if (staging_vendor / forbidden).exists():
             raise SystemExit(f"isolate-vndk28: forbidden {forbidden} present (OVERRIDES failed?)")
 
-    print("isolate-vndk28: isolated Android 17 graphics HALs in-place and verified ELF graph")
+    print("isolate-vndk28: isolated Android 17 vendor HALs in-place and verified ELF graph")
     return 0
 
 

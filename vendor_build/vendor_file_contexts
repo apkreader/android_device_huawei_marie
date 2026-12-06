@@ -4022,3 +4022,5 @@
 /vendor/etc/default_volume_tables\.xml u:object_r:vendor_configs_file:s0
 /(vendor|system/vendor)/etc/cgroups\.json u:object_r:vendor_cgroup_desc_file:s0
 /dev/block/zram0 u:object_r:swap_block_device:s0
+
+/vendor/bin/hw/android\.hardware\.radio@1\.6-service\.marie u:object_r:rild_exec:s0

@@ -138,3 +138,5 @@ PRODUCT_PACKAGES += \
     android.hardware.wifi-service \
     wpa_supplicant \
     hostapd
+
+PRODUCT_PACKAGES += android.hardware.radio@1.6-service.marie

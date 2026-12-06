@@ -109,3 +109,6 @@ BOARD_VENDORIMAGE_EXCLUDED_FILES += \
 # Also exclude Android 17 libpng (isolated via libpn7.so for AIDL health/charger UI)
 BOARD_VENDORIMAGE_EXCLUDED_FILES += \
     lib64/libpng.so
+
+# Radio 1.6 uses private copies of the modern HIDL libraries.
+BOARD_VENDORIMAGE_EXCLUDED_FILES += $(foreach minor,0 1 2 3 4 5 6,lib64/android.hardware.radio@1.$(minor).so)
