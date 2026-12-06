@@ -27,3 +27,6 @@ on property:odm.thp.service_enable=1
 
 on property:odm.thp.service_enable=0
     stop marie-aptouch
+
+on fs
+    setprop sys.usb.config adb

@@ -84,9 +84,7 @@ BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE := true
 BOARD_USES_FULL_RECOVERY_IMAGE := true
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/configs/fstab.kirin710
 BOARD_RECOVERY_IMAGE_PREPARE = python3 -B $(DEVICE_PATH)/boot/prepare-recovery.py $(TARGET_RECOVERY_ROOT_OUT)
-# Note: recovery_ramdisk boots Huawei's factory EMUI 9 4.9 recovery_kernel + recovery_vendor;
-# passing buildvariant=user in its boot header prevents Huawei's vendor init.hisi.usb.rc from
-# overriding AOSP's configfs ADB/sideload gadget while keeping the LineageOS build userdebug.
+# Keep the known working Huawei recovery boot-header arguments.
 BOARD_RECOVERY_MKBOOTIMG_ARGS := \
     --base 0x10000000 \
     --kernel_offset 0x00008000 \

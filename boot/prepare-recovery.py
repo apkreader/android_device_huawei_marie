@@ -8,159 +8,6 @@ import os
 import sys
 
 
-OLD_FS_BLOCK = """on fs && property:sys.usb.configfs=1
-    mount configfs none /config
-    mkdir /config/usb_gadget/g1 0770 shell shell
-    write /config/usb_gadget/g1/idVendor 0x${ro.recovery.usb.vid}
-    mkdir /config/usb_gadget/g1/strings/0x409 0770
-    write /config/usb_gadget/g1/strings/0x409/serialnumber ${ro.serialno}
-    write /config/usb_gadget/g1/strings/0x409/manufacturer ${ro.product.manufacturer}
-    write /config/usb_gadget/g1/strings/0x409/product ${ro.product.model}
-    mkdir /config/usb_gadget/g1/functions/ffs.adb
-    mkdir /config/usb_gadget/g1/functions/ffs.fastboot
-    mkdir /config/usb_gadget/g1/configs/b.1 0777 shell shell
-    # Set current limit to 900mA (b/277022505)
-    write /config/usb_gadget/g1/configs/b.1/MaxPower 0x384
-    mkdir /config/usb_gadget/g1/configs/b.1/strings/0x409 0770 shell shell"""
-
-NEW_FS_BLOCK = """on fs && property:sys.usb.configfs=1
-    mount configfs none /config
-    mkdir /config/usb_gadget/g1 0770 shell shell
-    write /config/usb_gadget/g1/UDC "none"
-    write /config/usb_gadget/g1/os_desc/use 0
-    write /config/usb_gadget/g1/bDeviceClass 0
-    write /config/usb_gadget/g1/bDeviceSubClass 0
-    write /config/usb_gadget/g1/bDeviceProtocol 0
-    rm /config/usb_gadget/g1/configs/b.1/f1
-    rm /config/usb_gadget/g1/configs/b.1/f2
-    rm /config/usb_gadget/g1/configs/b.1/f3
-    rm /config/usb_gadget/g1/configs/b.1/f4
-    rm /config/usb_gadget/g1/configs/b.1/f5
-    write /config/usb_gadget/g1/bcdDevice 0x0299
-    write /config/usb_gadget/g1/bcdUSB 0x0200
-    write /config/usb_gadget/g1/idVendor 0x18d1
-    mkdir /config/usb_gadget/g1/strings/0x409 0770
-    write /config/usb_gadget/g1/strings/0x409/serialnumber ${ro.boot.serialno}
-    write /config/usb_gadget/g1/strings/0x409/manufacturer ${ro.product.manufacturer}
-    write /config/usb_gadget/g1/strings/0x409/product ${ro.product.model}
-    mkdir /config/usb_gadget/g1/functions/ffs.adb
-    mkdir /config/usb_gadget/g1/functions/ffs.fastboot
-    mkdir /config/usb_gadget/g1/configs/b.1 0777 shell shell
-    write /config/usb_gadget/g1/configs/b.1/MaxPower 500
-    write /config/usb_gadget/g1/configs/b.1/bmAttributes 0xc0
-    mkdir /config/usb_gadget/g1/configs/b.1/strings/0x409 0770 shell shell"""
-
-OLD_TRIGGERS = """# Configfs triggers
-on property:sys.usb.config=none && property:sys.usb.configfs=1
-    write /config/usb_gadget/g1/UDC "none"
-    stop adbd
-    stop fastbootd
-    setprop sys.usb.ffs.ready 0
-    rm /config/usb_gadget/g1/configs/b.1/f1
-    setprop sys.usb.state ${sys.usb.config}
-
-on property:sys.usb.config=sideload && property:sys.usb.ffs.ready=1 && property:sys.usb.configfs=1
-    write /config/usb_gadget/g1/idProduct 0x${ro.recovery.usb.adb.pid}
-    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "adb"
-    symlink /config/usb_gadget/g1/functions/ffs.adb /config/usb_gadget/g1/configs/b.1/f1
-    write /config/usb_gadget/g1/UDC ${sys.usb.controller}
-    setprop sys.usb.state ${sys.usb.config}
-
-on property:sys.usb.config=adb && property:sys.usb.ffs.ready=1 && property:sys.usb.configfs=1
-    write /config/usb_gadget/g1/idProduct 0x${ro.recovery.usb.adb.pid}
-    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "adb"
-    symlink /config/usb_gadget/g1/functions/ffs.adb /config/usb_gadget/g1/configs/b.1/f1
-    write /config/usb_gadget/g1/UDC ${sys.usb.controller}
-    setprop sys.usb.state ${sys.usb.config}
-
-on property:sys.usb.config=fastboot && property:sys.usb.ffs.ready=1 && property:sys.usb.configfs=1
-    write /config/usb_gadget/g1/idProduct 0x${ro.recovery.usb.fastboot.pid}
-    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "fastboot"
-    symlink /config/usb_gadget/g1/functions/ffs.fastboot /config/usb_gadget/g1/configs/b.1/f1
-    write /config/usb_gadget/g1/UDC ${sys.usb.controller}
-    setprop sys.usb.state ${sys.usb.config}"""
-
-NEW_TRIGGERS = """# Configfs triggers
-on property:sys.usb.config=none && property:sys.usb.configfs=1
-    write /config/usb_gadget/g1/UDC "none"
-    stop adbd
-    stop fastbootd
-    setprop sys.usb.ffs.ready 0
-    write /config/usb_gadget/g1/os_desc/use 0
-    write /config/usb_gadget/g1/bDeviceClass 0
-    write /config/usb_gadget/g1/bDeviceSubClass 0
-    write /config/usb_gadget/g1/bDeviceProtocol 0
-    rm /config/usb_gadget/g1/configs/b.1/f1
-    rm /config/usb_gadget/g1/configs/b.1/f2
-    rm /config/usb_gadget/g1/configs/b.1/f3
-    rm /config/usb_gadget/g1/configs/b.1/f4
-    rm /config/usb_gadget/g1/configs/b.1/f5
-    setprop sys.usb.state ${sys.usb.config}
-
-on property:sys.usb.config=sideload && property:sys.usb.ffs.ready=1 && property:sys.usb.configfs=1
-    write /config/usb_gadget/g1/UDC "none"
-    rm /config/usb_gadget/g1/configs/b.1/f1
-    rm /config/usb_gadget/g1/configs/b.1/f2
-    rm /config/usb_gadget/g1/configs/b.1/f3
-    rm /config/usb_gadget/g1/configs/b.1/f4
-    rm /config/usb_gadget/g1/configs/b.1/f5
-    write /config/usb_gadget/g1/os_desc/use 0
-    write /sys/devices/virtual/android_usb/android0/port_mode 2
-    write /config/usb_gadget/g1/bcdDevice 0x0299
-    write /config/usb_gadget/g1/bcdUSB 0x0200
-    write /config/usb_gadget/g1/idVendor 0x18d1
-    write /config/usb_gadget/g1/idProduct 0xd001
-    write /config/usb_gadget/g1/strings/0x409/serialnumber ${ro.boot.serialno}
-    write /config/usb_gadget/g1/configs/b.1/MaxPower 500
-    write /config/usb_gadget/g1/configs/b.1/bmAttributes 0xc0
-    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "adb"
-    symlink /config/usb_gadget/g1/functions/ffs.adb /config/usb_gadget/g1/configs/b.1/f1
-    write /config/usb_gadget/g1/UDC ${sys.usb.controller}
-    setprop sys.usb.state ${sys.usb.config}
-
-on property:sys.usb.config=adb && property:sys.usb.ffs.ready=1 && property:sys.usb.configfs=1
-    write /config/usb_gadget/g1/UDC "none"
-    rm /config/usb_gadget/g1/configs/b.1/f1
-    rm /config/usb_gadget/g1/configs/b.1/f2
-    rm /config/usb_gadget/g1/configs/b.1/f3
-    rm /config/usb_gadget/g1/configs/b.1/f4
-    rm /config/usb_gadget/g1/configs/b.1/f5
-    write /config/usb_gadget/g1/os_desc/use 0
-    write /sys/devices/virtual/android_usb/android0/port_mode 2
-    write /config/usb_gadget/g1/bcdDevice 0x0299
-    write /config/usb_gadget/g1/bcdUSB 0x0200
-    write /config/usb_gadget/g1/idVendor 0x18d1
-    write /config/usb_gadget/g1/idProduct 0xd001
-    write /config/usb_gadget/g1/strings/0x409/serialnumber ${ro.boot.serialno}
-    write /config/usb_gadget/g1/configs/b.1/MaxPower 500
-    write /config/usb_gadget/g1/configs/b.1/bmAttributes 0xc0
-    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "adb"
-    symlink /config/usb_gadget/g1/functions/ffs.adb /config/usb_gadget/g1/configs/b.1/f1
-    write /config/usb_gadget/g1/UDC ${sys.usb.controller}
-    setprop sys.usb.state ${sys.usb.config}
-
-on property:sys.usb.config=fastboot && property:sys.usb.ffs.ready=1 && property:sys.usb.configfs=1
-    write /config/usb_gadget/g1/UDC "none"
-    rm /config/usb_gadget/g1/configs/b.1/f1
-    rm /config/usb_gadget/g1/configs/b.1/f2
-    rm /config/usb_gadget/g1/configs/b.1/f3
-    rm /config/usb_gadget/g1/configs/b.1/f4
-    rm /config/usb_gadget/g1/configs/b.1/f5
-    write /config/usb_gadget/g1/os_desc/use 0
-    write /sys/devices/virtual/android_usb/android0/port_mode 2
-    write /config/usb_gadget/g1/bcdDevice 0x0299
-    write /config/usb_gadget/g1/bcdUSB 0x0200
-    write /config/usb_gadget/g1/idVendor 0x18d1
-    write /config/usb_gadget/g1/idProduct 0x4ee0
-    write /config/usb_gadget/g1/strings/0x409/serialnumber ${ro.boot.serialno}
-    write /config/usb_gadget/g1/configs/b.1/MaxPower 500
-    write /config/usb_gadget/g1/configs/b.1/bmAttributes 0xc0
-    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "fastboot"
-    symlink /config/usb_gadget/g1/functions/ffs.fastboot /config/usb_gadget/g1/configs/b.1/f1
-    write /config/usb_gadget/g1/UDC ${sys.usb.controller}
-    setprop sys.usb.state ${sys.usb.config}"""
-
-
 def main() -> None:
     if len(sys.argv) == 2:
         root = Path(sys.argv[1])
@@ -169,24 +16,33 @@ def main() -> None:
     else:
         raise SystemExit(f"Usage: {sys.argv[0]} [recovery_root_out]")
 
-    # 1. Import init.recovery.kirin710.rc unconditionally and sanitize Huawei's
-    #    pre-bound configfs g1 gadget (UDC, f1..f5, os_desc, USB 2.0 MaxPower 500).
+    # Begin with the platform template even when recovery/root survived a build
+    # with different gadget triggers.
     init_rc = root / "system/etc/init/hw/init.rc"
-    text = init_rc.read_text()
-    text = text.replace(
+    template = Path("bootable/recovery/etc/init.rc").read_text()
+    text = template.replace(
         "import /init.recovery.${ro.hardware}.rc",
         "import /init.recovery.kirin710.rc",
     )
-    text = text.replace("    write /sys/devices/virtual/android_usb/android0/port_mode 2\n", "")
-    if NEW_FS_BLOCK not in text:
-        if OLD_FS_BLOCK not in text:
-            raise SystemExit("Failed to locate recovery configfs on-fs block in init.rc")
-        text = text.replace(OLD_FS_BLOCK, NEW_FS_BLOCK, 1)
-    if NEW_TRIGGERS not in text:
-        if OLD_TRIGGERS not in text:
-            raise SystemExit("Failed to locate recovery configfs triggers block in init.rc")
-        text = text.replace(OLD_TRIGGERS, NEW_TRIGGERS, 1)
-    init_rc.write_text(text)
+    adb_trigger = "on property:sys.usb.config=adb && property:sys.usb.ffs.ready=1 && property:sys.usb.configfs=1\n"
+    bind = "    write /config/usb_gadget/g1/UDC ${sys.usb.controller}\n"
+    before, found, after = text.partition(adb_trigger)
+    action, separator, following = after.partition("\n\n")
+    if not found or bind.rstrip("\n") not in action.splitlines():
+        raise SystemExit("Cannot locate recovery's configfs ADB controller bind")
+    action = action.replace(bind, "    write /sys/devices/virtual/android_usb/android0/port_mode 2\n" + bind)
+    text = before + found + action + separator + following
+    serial_script = Path(__file__).with_name("recovery-usb-serial.sh")
+    (root / "system/bin/marie-recovery-usb-serial.sh").write_bytes(serial_script.read_bytes())
+    # Huawei can change the gadget strings during a mode switch. Publish the
+    # serial after linking FunctionFS and immediately before each controller bind.
+    if text.count(bind) != 3:
+        raise SystemExit("Expected ADB, sideload and fastboot USB controller binds")
+    prepare_serial = (
+        "    exec u:r:recovery:s0 root root -- /system/bin/sh /system/bin/marie-recovery-usb-serial.sh\n"
+        "    copy /tmp/marie-recovery-usb-serial /config/usb_gadget/g1/strings/0x409/serialnumber\n"
+    )
+    init_rc.write_text(text.replace(bind, prepare_serial + bind))
 
     # 2. Ensure 0644 mode on init.recovery.kirin710.rc, dereference /adb_keys
     #    (/product is unmounted in recovery), and keep ro.debuggable=1.

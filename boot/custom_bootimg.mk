@@ -53,7 +53,7 @@ bootimage-nodeps: $(MKBOOTIMG) $(MARIE_EMBEDDED_KERNEL)
 		$(BOARD_MKBOOTIMG_ARGS) \
 		--output $(INSTALLED_BOOTIMAGE_TARGET)
 
-$(INTERNAL_RECOVERY_RAMDISK_FILES_TIMESTAMP): $(DEVICE_PATH)/boot/prepare-recovery.py
+$(INTERNAL_RECOVERY_RAMDISK_FILES_TIMESTAMP): $(DEVICE_PATH)/boot/prepare-recovery.py $(DEVICE_PATH)/boot/recovery-usb-serial.sh bootable/recovery/etc/init.rc
 
 $(INSTALLED_RECOVERYIMAGE_TARGET): $(recoveryimage-deps) $(AVBTOOL)
 	$(call pretty,"Target Huawei Kirin 710 recovery_ramdisk image: $@")
