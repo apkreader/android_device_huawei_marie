@@ -21,6 +21,7 @@ using android::hardware::Return;
 using android::hardware::Void;
 
 #include "Conversions.h"
+#include "RadioConfig.h"
 #include "Radio.h"
 
 class BackendDeath final : public android::hardware::hidl_death_recipient {
@@ -40,6 +41,7 @@ int main(int argc, char** argv) {
         const auto backendName = probe ? publicName : "balong" + std::to_string(slot);
         auto backend = V1_1::IRadio::getService(backendName);
         if (!backend) return 1;
+        MarieRadioConfig::instance()->bind(slot - 1, backend);
         sp<MarieRadio> radio = sp<MarieRadio>::make(backend, slot - 1);
         if (probe) {
             if (!radio->ping().isOk() || !backend->ping().isOk()) return 1;
@@ -51,6 +53,9 @@ int main(int argc, char** argv) {
         if (!linked.isOk() || !linked || radio->registerAsService(publicName) != android::OK)
             return 1;
     }
-    if (!probe) android::hardware::joinRpcThreadpool();
+    if (!probe) {
+        if (MarieRadioConfig::instance()->registerAsService("default") != android::OK) return 1;
+        android::hardware::joinRpcThreadpool();
+    }
     return 0;
 }

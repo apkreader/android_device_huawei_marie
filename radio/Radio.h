@@ -36,11 +36,14 @@ enum class Request {
 
 class Response final : public V1_1::IRadioResponse {
    public:
-    Response(const sp<V1_6::IRadioResponse>& client, unsigned slot) : client(client), slot(slot) {}
+    Response(const sp<V1_6::IRadioResponse>& client, unsigned slot, const sp<V1_1::IRadio>& radio)
+        : client(client), slot(slot), radio(radio) {}
     const sp<V1_6::IRadioResponse> client;
     [[maybe_unused]] const unsigned slot;
     std::atomic<bool> roaming{false};
     std::mutex mutex;
+    android::wp<V1_1::IRadio> radio;
+    std::map<int32_t, V1_5::CardStatus> pendingIccid;
     std::map<int32_t, Request> requests;
     void remember(int32_t serial, Request request) {
         std::lock_guard lock(mutex);
@@ -56,7 +59,39 @@ class Response final : public V1_1::IRadioResponse {
     }
     Return<void> getIccCardStatusResponse(const V1_0::RadioResponseInfo& info,
                                           const V1_0::CardStatus& cardStatus) override {
-        return client->getIccCardStatusResponse_1_5(info, modern(cardStatus, slot));
+        auto card = modern(cardStatus, slot);
+        auto backend = radio.promote();
+        if (!backend || info.error != V1_0::RadioError::NONE ||
+            cardStatus.cardState != V1_0::CardState::PRESENT ||
+            info.type == V1_0::RadioResponseType::SOLICITED_ACK) {
+            if (info.error == V1_0::RadioError::NONE &&
+                info.type != V1_0::RadioResponseType::SOLICITED_ACK)
+                MarieRadioConfig::instance()->cardChanged(slot, card);
+            return client->getIccCardStatusResponse_1_5(info, card);
+        }
+
+        // HIDL 1.1 omits the ICCID. Read EF_ICCID from the master file before
+        // publishing the card, including while its application is PIN-locked.
+        V1_0::IccIo io{};
+        io.command = 0xb0;  // READ BINARY
+        io.fileId = 0x2fe2;
+        io.path = "3F00";
+        io.p3 = 10;
+        {
+            std::lock_guard lock(mutex);
+            pendingIccid[info.serial] = card;
+        }
+        auto dispatched = backend->iccIOForApp(info.serial, io);
+        if (dispatched.isOk()) {
+            if (info.type == V1_0::RadioResponseType::SOLICITED_ACK_EXP)
+                return backend->responseAcknowledgement();
+            return Void();
+        }
+        {
+            std::lock_guard lock(mutex);
+            pendingIccid.erase(info.serial);
+        }
+        return client->getIccCardStatusResponse_1_5(info, card);
     }
 
     Return<void> supplyIccPinForAppResponse(const V1_0::RadioResponseInfo& info,
@@ -259,7 +294,30 @@ class Response final : public V1_1::IRadioResponse {
 
     Return<void> iccIOForAppResponse(const V1_0::RadioResponseInfo& info,
                                      const V1_0::IccIoResult& iccIo) override {
-        return client->iccIOForAppResponse(info, iccIo);
+        V1_5::CardStatus card;
+        {
+            std::unique_lock lock(mutex);
+            auto it = pendingIccid.find(info.serial);
+            if (it == pendingIccid.end()) {
+                lock.unlock();
+                return client->iccIOForAppResponse(info, iccIo);
+            }
+            if (info.type == V1_0::RadioResponseType::SOLICITED_ACK) return Void();
+            card = std::move(it->second);
+            pendingIccid.erase(it);
+        }
+        if (info.error == V1_0::RadioError::NONE &&
+            (iccIo.sw1 == 0x90 || iccIo.sw1 == 0x91) && iccIo.simResponse.size() == 20) {
+            std::string digits(iccIo.simResponse.c_str(), 20);
+            for (size_t i = 0; i < digits.size(); i += 2) std::swap(digits[i], digits[i+1]);
+            if (digits.back() == 'F' || digits.back() == 'f') digits.pop_back();
+            if (digits.find_first_not_of("0123456789") == std::string::npos)
+                card.base.base.iccid = digits;
+        }
+        auto status = info;
+        status.error = V1_0::RadioError::NONE;  // The original card-status query succeeded.
+        MarieRadioConfig::instance()->cardChanged(slot, card);
+        return client->getIccCardStatusResponse_1_5(status, card);
     }
 
     Return<void> sendUssdResponse(const V1_0::RadioResponseInfo& info) override {
@@ -355,7 +413,26 @@ class Response final : public V1_1::IRadioResponse {
     Return<void> getAvailableNetworksResponse(
         const V1_0::RadioResponseInfo& info,
         const hidl_vec<V1_0::OperatorInfo>& networkInfos) override {
-        return client->getAvailableNetworksResponse(info, networkInfos);
+        auto networks = networkInfos;
+        for (auto& network : networks) {
+            // Balong reports PLMN,AcT from +COPS. The legacy Android scan
+            // consumer accepts PLMN+RIL_RADIO_TECHNOLOGY or a bare PLMN.
+            const std::string numeric = network.operatorNumeric.c_str();
+            const auto comma = numeric.find(',');
+            if ((comma != 5 && comma != 6) ||
+                numeric.find_first_not_of("0123456789") != comma) continue;
+            const auto act = numeric.substr(comma + 1);
+            std::string plmn = numeric.substr(0, comma);
+            if (act == "0" || act == "1") plmn += "+16"; // GSM
+            else if (act == "2") plmn += "+3";  // UMTS
+            else if (act == "3") plmn += "+2";  // EDGE
+            else if (act == "4") plmn += "+9";  // HSDPA
+            else if (act == "5") plmn += "+10"; // HSUPA
+            else if (act == "6") plmn += "+11"; // HSPA
+            else if (act == "7") plmn += "+14"; // LTE
+            network.operatorNumeric = plmn;
+        }
+        return client->getAvailableNetworksResponse(info, networks);
     }
 
     Return<void> startDtmfResponse(const V1_0::RadioResponseInfo& info) override {
@@ -711,6 +788,7 @@ class Response final : public V1_1::IRadioResponse {
     }
 
     Return<void> setDataAllowedResponse(const V1_0::RadioResponseInfo& info) override {
+        if (MarieRadioConfig::instance()->dataResponse(slot, info)) return Void();
         return client->setDataAllowedResponse(info);
     }
 
@@ -801,6 +879,7 @@ class Response final : public V1_1::IRadioResponse {
     }
 
     Return<void> acknowledgeRequest(int32_t serial) override {
+        if (MarieRadioConfig::instance()->ownsAck(slot, serial)) return Void();
         return client->acknowledgeRequest(serial);
     }
 
@@ -1103,7 +1182,7 @@ class MarieRadio final : public V1_6::IRadio {
         sp<V1_0::IRadioResponse> outResponse = radioResponse;
         sp<V1_0::IRadioIndication> outIndication = radioIndication;
         if (modernResponse && modernIndication) {
-            next = sp<Response>::make(modernResponse, slot);
+            next = sp<Response>::make(modernResponse, slot, backend);
             outResponse = next;
             outIndication = sp<Indication>::make(modernIndication, slot);
         }
@@ -1123,6 +1202,7 @@ class MarieRadio final : public V1_6::IRadio {
             }
             response = next;
             clientDeath = nextDeath;
+            MarieRadioConfig::instance()->setRadioReady(slot, next != nullptr);
         } else if (nextDeath) {
             nextDeath->active = false;
             (void)modernResponse->unlinkToDeath(nextDeath).isOk();
@@ -2056,11 +2136,19 @@ class MarieRadio final : public V1_6::IRadio {
 
     Return<void> setNetworkSelectionModeManual_1_5(int32_t serial,
                                                    const hidl_string& operatorNumeric,
-                                                   V1_5::RadioAccessNetworks /* ran */) override {
+                                                   V1_5::RadioAccessNetworks ran) override {
         auto cb = current();
         if (!cb) return android::hardware::Status::fromStatusT(android::NO_INIT);
         cb->remember(serial, Request::setNetworkSelectionModeManual_1_5);
-        auto result = backend->setNetworkSelectionModeManual(serial, operatorNumeric);
+        // Balong's legacy manual selection accepts PLMN[,AcT].
+        std::string selection = operatorNumeric.c_str();
+        switch (ran) {
+            case V1_5::RadioAccessNetworks::GERAN: selection += ",0"; break;
+            case V1_5::RadioAccessNetworks::UTRAN: selection += ",2"; break;
+            case V1_5::RadioAccessNetworks::EUTRAN: selection += ",7"; break;
+            default: break;
+        }
+        auto result = backend->setNetworkSelectionModeManual(serial, selection);
         if (!result.isOk()) cb->take(serial);
         return result;
     }

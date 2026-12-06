@@ -51,8 +51,12 @@ Still work in progress on Linux 6.12:
   to Android. An outdoor position fix still needs testing.
 - **Baseband / RIL**: Both slots report their IMEI and Balong baseband version through
   HIDL 1.6. The ROM builds AOSP's radio daemon from source and uses Huawei's stock RIL library.
+  The HIDL 1.3 radio config service reports slot status and modem capabilities.
+  On-device testing confirmed SIM PIN unlock in slot 1 without a reboot,
+  responsive SIM settings, and three distinct networks in a manual scan.
+  Manual LTE selection reached the modem. Registration, calls, SMS, and mobile
+  data remain untested.
   Restarting the radio daemon can leave the modem unavailable until a reboot.
-  Calls, SMS, and mobile data remain untested with a physical SIM.
   Emergency dialing is unsupported.
 - **Camera, Sensors, microSD**
 

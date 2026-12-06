@@ -53,6 +53,8 @@ ISOLATION_MAP = {
 # All seven interfaces in the separate 1.6 service must link to the modern runtime.
 for minor in range(7):
     ISOLATION_MAP[f"android.hardware.radio@1.{minor}.so"] = f"android.hardware.radi7@1.{minor}.so"
+for minor in range(4):
+    ISOLATION_MAP[f"android.hardware.radio.config@1.{minor}.so"] = f"android.hardware.radi7.config@1.{minor}.so"
 
 for _k, _v in ISOLATION_MAP.items():
     assert len(_k) == len(_v), f"Length mismatch: {_k} vs {_v}"
