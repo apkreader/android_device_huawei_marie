@@ -47,8 +47,10 @@ Working on Linux 6.12 (cold-boot SELinux Enforcing):
 
 Still work in progress on Linux 6.12:
 
-- **Baseband / RIL**: Both slots report the Balong baseband version through
-  HIDL 1.6. Calls, SMS, and mobile data remain untested with a physical SIM.
+- **Baseband / RIL**: Both slots report their IMEI and Balong baseband version through
+  HIDL 1.6. The ROM builds AOSP's radio daemon from source and uses Huawei's stock RIL library.
+  Restarting the radio daemon can leave the modem unavailable until a reboot.
+  Calls, SMS, and mobile data remain untested with a physical SIM.
   Emergency dialing is unsupported.
 - **Camera, Sensors, microSD**
 

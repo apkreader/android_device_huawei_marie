@@ -75,6 +75,8 @@ PRODUCT_SYSTEM_PROPERTIES += \
     debug.sf.earlyGl.app.duration=16600000 \
     persist.radio.multisim.config=dsds
 
+PRODUCT_VENDOR_PROPERTIES += vendor.rild.libpath=/vendor/lib64/libcommril.so
+
 # Init, fstab, cgroups, and SELinux mapping
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/cgroups.json:$(TARGET_COPY_OUT_VENDOR)/etc/cgroups.json \

@@ -12,7 +12,9 @@
     "11char_traitsIcEENS4_9allocatorIcEEEE"
 
 extern "C" __attribute__((visibility("default"))) int32_t
-marieRegisterLegacyRadio(void* radio, const std::string& name) {
+registerRadio(void* radio, const std::string& name) asm(REGISTER_RADIO);
+
+extern "C" int32_t registerRadio(void* radio, const std::string& name) {
     using Register = int32_t (*)(void*, const std::string&);
     static const auto platform = dlopen("android.hardware.radio@1.1.so", RTLD_NOW | RTLD_NOLOAD);
     static const auto original =

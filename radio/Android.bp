@@ -4,7 +4,7 @@ cc_binary {
     relative_install_path: "hw",
     init_rc: ["radio.rc"],
     vintf_fragments: ["radio.xml"],
-    required: ["libmarie-ril-instance"],
+    required: ["rild.marie"],
     srcs: ["service.cpp", "utils.cpp"],
     shared_libs: [
         "android.hardware.radio@1.0", "android.hardware.radio@1.1",
@@ -14,13 +14,17 @@ cc_binary {
     ],
 }
 
-cc_library_shared {
-    name: "libmarie-ril-instance",
+// Build AOSP's daemon against the Huawei RIL and its private HALs.
+cc_binary {
+    name: "rild.marie",
+    stem: "rild",
+    relative_install_path: "hw",
     vendor: true,
     compile_multilib: "64",
-    srcs: ["LegacyInstance.cpp"],
+    srcs: ["rild_main.c", "LegacyInstance.cpp"],
+    include_dirs: ["hardware/ril/rild", "hardware/ril/include"],
     stl: "libc++_static",
-    shared_libs: ["libdl"],
-    cflags: ["-fvisibility=hidden"],
-    version_script: "legacy-instance.map",
+    shared_libs: ["libcutils", "libdl", "liblog", "//vendor/huawei/marie:libril_marie"],
+    cflags: ["-DRIL_SHLIB", "-DANDROID_MULTI_SIM", "-DANDROID_SIM_COUNT_2", "-DPRODUCT_COMPATIBLE_PROPERTY"],
+    ldflags: ["-Wl,--export-dynamic-symbol=_ZN7android8hardware5radio4V1_16IRadio17registerAsServiceERKNSt3__112basic_stringIcNS4_11char_traitsIcEENS4_9allocatorIcEEEE"],
 }

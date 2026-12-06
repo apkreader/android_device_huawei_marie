@@ -71,7 +71,6 @@ vendor/bin/hw/android.hardware.media.omx@1.0-service
 vendor/bin/hw/android.hardware.memtrack@1.0-service;DISABLE_CHECKELF
 vendor/bin/hw/android.hardware.secure_element@1.0-service;MODULE_SUFFIX=_marie
 vendor/bin/hw/android.hardware.thermal@1.0-service;MODULE_SUFFIX=_marie
-vendor/bin/hw/rild;MODULE_SUFFIX=_marie
 vendor/bin/hw/vendor.huawei.hardware.biometrics.fingerprint@2.1-service
 vendor/bin/hw/vendor.huawei.hardware.biometrics.hwfacerecognize@1.1-service
 vendor/bin/hw/vendor.huawei.hardware.dolby.dms@1.0-service

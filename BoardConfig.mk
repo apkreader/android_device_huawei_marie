@@ -113,6 +113,9 @@ $(call soong_config_set,wifi,board_wlan_device,emulator)
 # Audio (64-bit AOSP HIDL 7.1 audio service + AIDL Bluetooth Audio HAL)
 $(call soong_config_set_bool,android_hardware_audio,run_64bit,true)
 
+# Radio (device-built daemon linked to the Huawei RIL)
+ENABLE_VENDOR_RIL_SERVICE := true
+
 # SELinux
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/private
 

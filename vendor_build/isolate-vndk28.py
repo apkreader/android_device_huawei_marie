@@ -49,7 +49,7 @@ ISOLATION_MAP = {
     "server_configurable_flags.so": "server_configurable_flag7.so",
 }
 
-# The stock radio daemon loads the 1.0?1.2 interfaces from the VNDK 28 APEX.
+# The Huawei RIL loads its original radio interfaces from the VNDK 28 APEX.
 # All seven interfaces in the separate 1.6 service must link to the modern runtime.
 for minor in range(7):
     ISOLATION_MAP[f"android.hardware.radio@1.{minor}.so"] = f"android.hardware.radi7@1.{minor}.so"
