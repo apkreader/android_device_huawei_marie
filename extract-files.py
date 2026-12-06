@@ -88,6 +88,10 @@ blob_fixups = {
         r'\g<1>7.0\g<2>7.0\g<3>',
     ),
     'vendor/etc/selinux/vendor_sepolicy.cil': blob_fixup()
+    .regex_replace(
+        re.escape('(allow hi110x_daemon hwservicemanager_prop_28_0 (file (read getattr open)))'),
+        '(allow hi110x_daemon hwservicemanager_prop_28_0 (file (read getattr open map)))',
+    )
     .regex_replace(perf_event_permission, r'\g<1>perfmon')
     .regex_replace(r'(?m)^\(genfscon fuseblk / \(u object_r vfat \(.*\)\)\)\n', '')
     .call(append_marie612_cil),

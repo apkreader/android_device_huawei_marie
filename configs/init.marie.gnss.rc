@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+
+# The control daemon recreates this filesystem socket when it starts.
+on post-fs-data
+    rm /data/vendor/gnss/ctrl2adapter_soc
+
+# Marie builds the Hi1102 driver into the kernel. EMUI's module loader
+# doesn't signal readiness, so use the running UART transport instead.
+on property:sys.boot_completed=1 && property:init.svc.octty=running
+    chown gps system /dev/appvcom9
+    start hsgnss
+    start agnsscontrol
+    start supl20clientd
+    start watchlssd
+    wait /data/vendor/gnss/ctrl2adapter_soc 5
+    restart hal_gnss_service_1-2
