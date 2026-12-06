@@ -16,6 +16,7 @@ PRODUCT_BUILD_BOOT_IMAGE := true
 PRODUCT_BUILD_RAMDISK_IMAGE := true
 PRODUCT_BUILD_RECOVERY_IMAGE := true
 PRODUCT_SYSTEM_PROPERTIES += ro.minui.pixel_format=BGRA_8888
+PRODUCT_PACKAGES += UpdaterOverlayMarie
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/init.recovery.kirin710.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.kirin710.rc
 PRODUCT_BUILD_VENDOR_BOOT_IMAGE := false

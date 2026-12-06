@@ -77,6 +77,10 @@ version 1 and belongs on the 24 MiB `kernel` partition. The 32 MiB
    mka recoveryimage bacon
    ```
 
+## OTA updates
+
+See the [OTA update instructions](ota/README.md).
+
 ## Hardware
 
 | Component | Details |
