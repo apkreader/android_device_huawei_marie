@@ -118,6 +118,7 @@ PRODUCT_PACKAGES += \
     android.hardware.power-service.marie \
     android.hardware.usb-service.marie \
     android.hardware.health-service.marie \
+    android.hardware.vibrator-service.legacy \
     android.hardware.camera.provider-service.marie \
     android.hardware.audio.service.marie \
     android.hardware.audio@7.1-impl \

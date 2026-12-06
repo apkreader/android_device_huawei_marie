@@ -27,6 +27,8 @@ Working on Linux 6.12 (cold-boot SELinux Enforcing):
   keys, PMIC `reboot-mode`
 - **Input / Backlight**: Synaptics TD4320 ZeroFlash SPI touchscreen, TI LM36274
   backlight via `android.hardware.lights-service.marie`
+- **Vibration**: Android's AIDL vibrator service drives the motor through LDO31.
+  A 450 ms pulse was verified on the phone with SELinux enforcing.
 - **Audio**: Native 64-bit HIDL 7.1 primary audio HAL (`HI6555v2` + `TFA9874`),
   AOSP Effects 7.0, and AIDL V6 Bluetooth Audio HAL (speaker, microphone, and
   Bluetooth A2DP + AVRCP absolute volume)
@@ -45,8 +47,10 @@ Working on Linux 6.12 (cold-boot SELinux Enforcing):
 
 Still work in progress on Linux 6.12:
 
-- **Baseband / RIL**: Balong modem driver port
-- **Vibration, Camera, Sensors, microSD**
+- **Baseband / RIL**: Both slots report the Balong baseband version through
+  HIDL 1.6. Calls, SMS, and mobile data remain untested with a physical SIM.
+  Emergency dialing is unsupported.
+- **Camera, Sensors, microSD**
 
 The hardware base is MAR-L21B 9.1.0.399 (C431). The boot image uses header
 version 1 and belongs on the 24 MiB `kernel` partition. The 32 MiB

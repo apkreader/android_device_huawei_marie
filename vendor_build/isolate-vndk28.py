@@ -66,6 +66,7 @@ ENTRYPOINTS = {
         "bin/hw/wpa_supplicant",
         "bin/hw/hostapd",
         "bin/hw/android.hardware.health-service.marie",
+        "bin/hw/android.hardware.vibrator-service.legacy",
         "bin/hw/android.hardware.radio@1.6-service.marie",
         "bin/hw/android.hardware.audio.service.marie",
         "lib64/hw/audio.primary.marie.so",
