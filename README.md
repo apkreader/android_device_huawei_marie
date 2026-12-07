@@ -34,6 +34,8 @@ Working on Linux 6.12 (cold-boot SELinux Enforcing):
   Bluetooth A2DP + AVRCP absolute volume)
 - **Bluetooth**: Hi1102 BFGX Bluetooth over `uart4` (`5 Mbps` @ `108.13 MHz`)
   with pairing, A2DP audio (SBC/AAC), and AVRCP volume/media controls
+- **Cameras** work on the MAR-LX1B. Main, front and ultrawide support 8 MP
+  capture. The main camera supports tap-to-focus. The depth sensor outputs 640 × 480.
 - **Flashlight**: Quick Settings torch with 4-level brightness via
   `leds-marie-flash` and Android 17 AIDL V4 `ICameraProvider` HAL
 - **Security**: Hardware File-Based Encryption (FBE), TrustCore TEE with UFS
@@ -58,7 +60,7 @@ Still work in progress on Linux 6.12:
   data remain untested.
   Restarting the radio daemon can leave the modem unavailable until a reboot.
   Emergency dialing is unsupported.
-- **Camera, Sensors, microSD**
+- **Sensors, microSD**
 
 The hardware base is MAR-L21B 9.1.0.399 (C431). The boot image uses header
 version 1 and belongs on the 24 MiB `kernel` partition. The 32 MiB
