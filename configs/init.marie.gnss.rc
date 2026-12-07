@@ -5,8 +5,8 @@ on post-fs-data
     rm /data/vendor/gnss/ctrl2adapter_soc
 
 # Marie builds the Hi1102 driver into the kernel. EMUI's module loader
-# doesn't signal readiness, so use the running UART transport instead.
-on property:sys.boot_completed=1 && property:init.svc.octty=running
+# doesn't signal readiness, and octty is started during boot.
+on property:sys.boot_completed=1
     chown gps system /dev/appvcom9
     start hsgnss
     start agnsscontrol
