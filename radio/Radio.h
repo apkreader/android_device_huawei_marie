@@ -1895,18 +1895,36 @@ class MarieRadio final : public V1_6::IRadio {
         return result;
     }
 
-    Return<void> setDataProfile_1_4(int32_t serial,
-                                    const hidl_vec<V1_4::DataProfileInfo>& profiles) override {
+    template <class Profile>
+    Return<void> setPersistentDataProfiles(int32_t serial, const hidl_vec<Profile>& profiles,
+                                           Request request) {
         auto cb = current();
         if (!cb) return android::hardware::Status::fromStatusT(android::NO_INIT);
-        cb->remember(serial, Request::setDataProfile_1_4);
-        auto result =
-            backend->setDataProfile(serial,
-                                    convertList<V1_0::DataProfileInfo>(
-                                        profiles, [](const auto& p) { return legacyProfile(p); }),
-                                    cb->roaming.load());
+        cb->remember(serial, request);
+
+        // Radio 1.0 programs persistent modem profiles only. Transient profiles
+        // travel with the individual setupDataCall request.
+        std::vector<V1_0::DataProfileInfo> persistent;
+        for (const auto& profile : profiles) {
+            if (!profile.persistent) continue;
+            if (profile.profileId == V1_0::DataProfileId::INVALID) {
+                return cb->setDataProfileResponse({V1_0::RadioResponseType::SOLICITED, serial,
+                                                   V1_0::RadioError::INVALID_ARGUMENTS});
+            }
+            persistent.push_back(legacyProfile(profile));
+        }
+        if (persistent.empty()) {
+            return cb->setDataProfileResponse({V1_0::RadioResponseType::SOLICITED, serial,
+                                               V1_0::RadioError::NONE});
+        }
+        auto result = backend->setDataProfile(serial, persistent, cb->roaming.load());
         if (!result.isOk()) cb->take(serial);
         return result;
+    }
+
+    Return<void> setDataProfile_1_4(int32_t serial,
+                                    const hidl_vec<V1_4::DataProfileInfo>& profiles) override {
+        return setPersistentDataProfiles(serial, profiles, Request::setDataProfile_1_4);
     }
 
     Return<void> emergencyDial(int32_t serial, const V1_0::Dial& /* dialInfo */,
@@ -2075,16 +2093,7 @@ class MarieRadio final : public V1_6::IRadio {
 
     Return<void> setDataProfile_1_5(int32_t serial,
                                     const hidl_vec<V1_5::DataProfileInfo>& profiles) override {
-        auto cb = current();
-        if (!cb) return android::hardware::Status::fromStatusT(android::NO_INIT);
-        cb->remember(serial, Request::setDataProfile_1_5);
-        auto result =
-            backend->setDataProfile(serial,
-                                    convertList<V1_0::DataProfileInfo>(
-                                        profiles, [](const auto& p) { return legacyProfile(p); }),
-                                    cb->roaming.load());
-        if (!result.isOk()) cb->take(serial);
-        return result;
+        return setPersistentDataProfiles(serial, profiles, Request::setDataProfile_1_5);
     }
 
     Return<void> setRadioPower_1_5(int32_t serial, bool powerOn, bool /* forEmergencyCall */,

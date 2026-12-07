@@ -26,6 +26,8 @@ cc_binary {
     srcs: ["rild_main.c", "LegacyInstance.cpp"],
     include_dirs: ["hardware/ril/rild", "hardware/ril/include"],
     stl: "libc++_static",
+    // Export only the registration hook. Huawei's libraries use VNDK 28 libc++.
+    version_script: "rild.exports",
     shared_libs: ["libcutils", "libdl", "liblog", "//vendor/huawei/marie:libril_marie"],
     cflags: ["-DRIL_SHLIB", "-DANDROID_MULTI_SIM", "-DANDROID_SIM_COUNT_2", "-DPRODUCT_COMPATIBLE_PROPERTY"],
     ldflags: ["-Wl,--export-dynamic-symbol=_ZN7android8hardware5radio4V1_16IRadio17registerAsServiceERKNSt3__112basic_stringIcNS4_11char_traitsIcEENS4_9allocatorIcEEEE"],

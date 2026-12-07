@@ -112,3 +112,4 @@ BOARD_VENDORIMAGE_EXCLUDED_FILES += \
 
 # Radio 1.6 uses private copies of the modern HIDL libraries.
 BOARD_VENDORIMAGE_EXCLUDED_FILES += $(foreach minor,0 1 2 3 4 5 6,lib64/android.hardware.radio@1.$(minor).so)
+BOARD_VENDORIMAGE_EXCLUDED_FILES += $(foreach minor,0 1 2 3,lib64/android.hardware.radio.config@1.$(minor).so)
