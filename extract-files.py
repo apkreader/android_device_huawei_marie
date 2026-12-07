@@ -43,12 +43,17 @@ PRESERVED_VENDOR_ENTRIES = ('mesa', 'README.md', 'LICENSE')
 def append_marie612_cil(ctx, file, file_path, *args, **kwargs):
     path = Path(file_path)
     text = path.read_text(encoding='utf-8')
+    extra = MARIE612_CIL.read_text(encoding='utf-8')
     if MARIE612_MARKER not in text:
-        extra = MARIE612_CIL.read_text(encoding='utf-8')
-        if not text.endswith('\n'):
-            text += '\n'
-        text += f'\n{MARIE612_MARKER}\n{extra}'
-        path.write_text(text, encoding='utf-8')
+        addition = f'{MARIE612_MARKER}\n{extra}'
+    else:
+        # A previously extracted ROM may already contain an older rule set.
+        existing = set(text.splitlines())
+        addition = '\n'.join(line for line in extra.splitlines()
+                             if line.startswith('(') and line not in existing)
+    if addition:
+        path.write_text(text.rstrip('\n') + '\n\n' + addition.rstrip('\n') + '\n',
+                        encoding='utf-8')
 
 
 def stock_name(lib, partition):

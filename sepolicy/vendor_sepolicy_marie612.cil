@@ -2,6 +2,10 @@
 ;; SPDX-License-Identifier: Apache-2.0
 ;; Linux 6.12 + Mesa Panfrost + HWC3/minigbm + SELinux Enforcing vendor CIL additions
 
+(allow hal_camera_default rpmsg_hisi_device (chr_file (getattr open read write)))
+(allow hal_camera_default gpu_device_28_0 (dir (search)))
+(allow hal_camera_default gpu_device_28_0 (chr_file (map)))
+
 (allow hal_graphics_composer_default gpu_device_28_0 (dir (open read search getattr)))
 (allow hal_graphics_composer_default gpu_device_28_0 (chr_file (open read write ioctl map getattr)))
 (allow hal_graphics_allocator_default gpu_device_28_0 (dir (open read search getattr)))

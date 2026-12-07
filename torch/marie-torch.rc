@@ -9,6 +9,6 @@ on boot
 
 service marie-torch /vendor/bin/hw/android.hardware.camera.provider-service.marie
     class hal
-    user system
-    group system
+    user media
+    group system camera
     interface aidl android.hardware.camera.provider.ICameraProvider/internal/0
