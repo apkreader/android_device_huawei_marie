@@ -16,7 +16,6 @@ PRODUCT_BUILD_BOOT_IMAGE := true
 PRODUCT_BUILD_RAMDISK_IMAGE := true
 PRODUCT_BUILD_RECOVERY_IMAGE := true
 PRODUCT_SYSTEM_PROPERTIES += ro.minui.pixel_format=BGRA_8888
-PRODUCT_PACKAGES += UpdaterOverlayMarie
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/init.recovery.kirin710.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.kirin710.rc
 PRODUCT_BUILD_VENDOR_BOOT_IMAGE := false
@@ -24,6 +23,11 @@ PRODUCT_BUILD_INIT_BOOT_IMAGE := false
 PRODUCT_BUILD_VENDOR_IMAGE := true
 PRODUCT_BUILD_ODM_IMAGE := false
 PRODUCT_BUILD_SYSTEM_EXT_IMAGE := false
+
+# Updater reads this property before its bundled URL. HEAD keeps the URL within
+# Android's 91-byte property value limit and follows the repo's default branch.
+PRODUCT_PRODUCT_PROPERTIES += \
+    lineage.updater.uri=https://raw.githubusercontent.com/apkreader/android_device_huawei_marie/HEAD/ota/marie.json
 
 # Display
 TARGET_SCREEN_WIDTH := 1080

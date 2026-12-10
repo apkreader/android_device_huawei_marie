@@ -1,4 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="updater_server_url" translatable="false">https://raw.githubusercontent.com/apkreader/android_device_huawei_marie/lineage-24.0/ota/marie.json</string>
-</resources>
