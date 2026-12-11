@@ -29,6 +29,8 @@ Working on Linux 6.12 (cold-boot SELinux Enforcing):
   backlight via `android.hardware.lights-service.marie`
 - **Vibration**: Android's AIDL vibrator service drives the motor through LDO31.
   A 450 ms pulse was verified on the phone with SELinux enforcing.
+- **Sensors**: Accelerometer, gyro, compass, light and proximity work in Android.
+- **GPS**: Got a fix indoors on the MAR-LX1B.
 - **Audio**: Native 64-bit HIDL 7.1 primary audio HAL (`HI6555v2` + `TFA9874`),
   AOSP Effects 7.0, and AIDL V6 Bluetooth Audio HAL (speaker, microphone, and
   Bluetooth A2DP + AVRCP absolute volume)
@@ -49,18 +51,16 @@ Working on Linux 6.12 (cold-boot SELinux Enforcing):
 
 Still work in progress on Linux 6.12:
 
-- **GPS**: The Hi1102 receiver starts navigation and reports satellite signals
-  to Android. An outdoor position fix still needs testing.
 - **Baseband / RIL**: Both slots report their IMEI and Balong baseband version through
   HIDL 1.6. The ROM builds AOSP's radio daemon from source and uses Huawei's stock RIL library.
   The HIDL 1.3 radio config service reports slot status and modem capabilities.
   On-device testing confirmed SIM PIN unlock in slot 1 without a reboot,
   responsive SIM settings, and three distinct networks in a manual scan.
-  Manual LTE selection reached the modem. Registration, calls, SMS, and mobile
-  data remain untested.
+  Manual LTE selection reached the modem. Slot 1 data works on Vodafone Germany (EDGE).
+  LTE data, calls, SMS and slot 2 registration are untested.
   Restarting the radio daemon can leave the modem unavailable until a reboot.
   Emergency dialing is unsupported.
-- **Sensors, microSD**
+- **microSD**
 
 The hardware base is MAR-L21B 9.1.0.399 (C431). The boot image uses header
 version 1 and belongs on the 24 MiB `kernel` partition. The 32 MiB
