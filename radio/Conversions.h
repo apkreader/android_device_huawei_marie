@@ -21,13 +21,24 @@ static V1_5::CardStatus modern(const V1_0::CardStatus& card, unsigned slot) {
     return out;
 }
 
+static V1_6::LteSignalStrength modern(const V1_0::LteSignalStrength& in) {
+    V1_6::LteSignalStrength out{};
+    out.base = in;
+    // Balong can put signed dBm/dB in these unsigned HIDL magnitude fields.
+    const auto rsrp = static_cast<int32_t>(in.rsrp);
+    const auto rsrq = static_cast<int32_t>(in.rsrq);
+    if (rsrp >= -140 && rsrp <= -44) out.base.rsrp = -rsrp;
+    if (rsrq >= -20 && rsrq <= -3) out.base.rsrq = -rsrq;
+    out.cqiTableIndex = INT_MAX;
+    return out;
+}
+
 static V1_6::SignalStrength modern(const V1_0::SignalStrength& in) {
     V1_6::SignalStrength out{};
     out.gsm = in.gw;
     out.cdma = in.cdma;
     out.evdo = in.evdo;
-    out.lte.base = in.lte;
-    out.lte.cqiTableIndex = INT_MAX;
+    out.lte = modern(in.lte);
     out.tdscdma = {99, 99, static_cast<uint32_t>(in.tdScdma.rscp)};
     out.wcdma = {{99, 99}, 255, 255};
     out.nr.base = {INT_MAX, INT_MAX, INT_MAX, INT_MAX, INT_MAX, INT_MAX};
@@ -205,8 +216,7 @@ static hidl_vec<V1_6::CellInfo> modernCells(const hidl_vec<V1_0::CellInfo>& reco
                 V1_6::CellInfoLte dst{};
                 dst.cellIdentityLte.base.base = src.cellIdentityLte;
                 dst.cellIdentityLte.base.bandwidth = INT_MAX;
-                dst.signalStrengthLte.base = src.signalStrengthLte;
-                dst.signalStrengthLte.cqiTableIndex = INT_MAX;
+                dst.signalStrengthLte = modern(src.signalStrengthLte);
                 cell.ratSpecificInfo.lte(dst);
                 break;
             }
