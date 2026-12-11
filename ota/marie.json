@@ -1,14 +1,14 @@
 [
   {
-    "datetime": 1796700766,
+    "datetime": 1796954924,
     "files": [
       {
-        "filename": "lineage-24.0-20261208-UNOFFICIAL-marie.zip",
+        "filename": "lineage-24.0-20261211-UNOFFICIAL-marie.zip",
         "os_patch_level": "2026-12-01",
         "os_sdk_level": 37,
-        "sha256": "c4bac4b73dff592f73933c8af38fa9be8744fa1ab48b51a2584a438efb85cab2",
-        "size": 1261591472,
-        "url": "https://github.com/apkreader/android_device_huawei_marie/releases/download/0.0.3/lineage-24.0-20261208-UNOFFICIAL-marie.zip"
+        "sha256": "25357bada8dbbc8a42546a23617321dcd4dd9782ca4a4b522c8c235af2895dc5",
+        "size": 1261619061,
+        "url": "https://github.com/apkreader/android_device_huawei_marie/releases/download/0.0.4/lineage-24.0-20261211-UNOFFICIAL-marie.zip"
       }
     ],
     "type": "unofficial",
