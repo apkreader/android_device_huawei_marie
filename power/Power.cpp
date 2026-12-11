@@ -54,7 +54,7 @@ bool WriteFrequency(const char* path, unsigned long value) {
 
 class Boosts {
   public:
-    enum Hint { Touch, Display, Launch, Count };
+    enum Hint { Touch, Launch, Count };
 
     Boosts() {
         for (auto& node : nodes_) {
@@ -116,12 +116,11 @@ class Boosts {
         Apply(false);
     }
 
-    std::array<Frequency, 3> nodes_{{
+    std::array<Frequency, 2> nodes_{{
         {"/sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq",
-         "/sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq", 1709000, {}},
+         "/sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq", 1152000, {}},
         {"/sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq",
-         "/sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq", 2189000, {}},
-        {"/sys/class/devfreq/e82c0000.mali/min_freq", "/sys/class/devfreq/e82c0000.mali/max_freq", 999000000, {}},
+         "/sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq", 1460000, {}},
     }};
     std::array<Clock::time_point, Count> deadlines_{};
     std::mutex mutex_;
@@ -143,7 +142,7 @@ constexpr int64_t Mask(Enum value) {
 class Power final : public BnPower {
   public:
     ScopedAStatus setMode(Mode mode, bool enabled) override {
-        if (mode == Mode::LAUNCH) boosts_.Set(Boosts::Launch, enabled ? 2000ms : -1ms);
+        if (mode == Mode::LAUNCH) boosts_.Set(Boosts::Launch, enabled ? 500ms : -1ms);
         return ScopedAStatus::ok();
     }
 
@@ -156,11 +155,7 @@ class Power final : public BnPower {
         switch (boost) {
             case Boost::INTERACTION:
                 boosts_.Set(Boosts::Touch, std::chrono::milliseconds(
-                    durationMs < 0 ? -1 : durationMs == 0 ? 1000 : std::clamp(durationMs, 800, 1500)));
-                break;
-            case Boost::DISPLAY_UPDATE_IMMINENT:
-                boosts_.Set(Boosts::Display, std::chrono::milliseconds(
-                    durationMs < 0 ? -1 : durationMs == 0 ? 500 : std::clamp(durationMs, 500, 1200)));
+                    durationMs < 0 ? -1 : durationMs == 0 ? 100 : std::min(durationMs, 150)));
                 break;
             default:
                 break;
@@ -170,7 +165,7 @@ class Power final : public BnPower {
 
     ScopedAStatus isBoostSupported(Boost boost, bool* supported) override {
         *supported = boosts_.available() &&
-                     (boost == Boost::INTERACTION || boost == Boost::DISPLAY_UPDATE_IMMINENT);
+                     boost == Boost::INTERACTION;
         return ScopedAStatus::ok();
     }
 
@@ -178,7 +173,7 @@ class Power final : public BnPower {
         *info = {};
         if (boosts_.available()) {
             info->modes = Mask(Mode::LAUNCH);
-            info->boosts = Mask(Boost::INTERACTION) | Mask(Boost::DISPLAY_UPDATE_IMMINENT);
+            info->boosts = Mask(Boost::INTERACTION);
         }
         return ScopedAStatus::ok();
     }
