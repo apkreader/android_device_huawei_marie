@@ -1,16 +1,30 @@
+# Copyright (C) 2026 apkreader
 # SPDX-License-Identifier: Apache-2.0
 
-# The control daemon recreates this filesystem socket when it starts.
+# The daemons recreate these filesystem sockets when they start.
 on post-fs-data
+    rm /data/vendor/gnss/ea2engine_soc
     rm /data/vendor/gnss/ctrl2adapter_soc
 
-# Marie builds the Hi1102 driver into the kernel. EMUI's module loader
-# doesn't signal readiness, and octty is started during boot.
-on property:sys.boot_completed=1
+# The HAL makes synchronous requests to the control daemon. Start it
+# after the engine and control sockets exist so framework calls can finish.
+service hal_gnss_service_1-2 /vendor/bin/hw/vendor.huawei.hardware.gnss@1.2-service
+    class main
+    user system
+    group system gps
+    disabled
+    override
+
+# LocationManager waits for this HAL before Android can finish booting.
+# The built-in Hi1102 driver does not need the stock module-loader trigger.
+on boot
+    wait /dev/appvcom9 5
+    start octty
     chown gps system /dev/appvcom9
     start hsgnss
+    wait /data/vendor/gnss/ea2engine_soc 5
     start agnsscontrol
     start supl20clientd
     start watchlssd
     wait /data/vendor/gnss/ctrl2adapter_soc 5
-    restart hal_gnss_service_1-2
+    start hal_gnss_service_1-2
